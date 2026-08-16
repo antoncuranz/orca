@@ -7160,6 +7160,11 @@
             "autoDescription": "Stay awake while an agent is working",
             "offDescription": "Allow normal system sleep behavior"
           },
+          "LspStatusSegment": {
+            "starting": "Language server starting…",
+            "running": "Language server · {{server}}",
+            "badge": "LSP"
+          },
           "RuntimeHostStatusRow": {
             "previous_connection_closed": "The previous connection closed",
             "workspace_window_closed": "The workspace window is closed",
