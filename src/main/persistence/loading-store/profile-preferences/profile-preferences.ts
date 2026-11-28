@@ -28,6 +28,11 @@ import { persistGithubCache } from '../github-cache/github-cache-persistence'
 import type { WriteSchedulingOperations } from '../profile-writing/write-scheduling'
 import { scheduleSave } from '../profile-writing/write-scheduling'
 import { bumpLocalWorktreeScanGeneration } from '../../../workspaces/catalog/local-worktree-scan-generation'
+import {
+  applyManagedSettings,
+  filterManagedUpdates,
+  type ManagedSettings
+} from './managed-settings'
 
 type ProfilePreferencesRuntime = Pick<
   StoreRuntimeState,
@@ -55,17 +60,23 @@ const profilePreferencesContext = Symbol('ProfilePreferences')
 type ProfilePreferencesContext = {
   runtime: ProfilePreferencesRuntime
   scheduling: WriteSchedulingOperations
+  managed: Partial<ManagedSettings>
 }
 
 export class ProfilePreferences {
   readonly [profilePreferencesContext]: ProfilePreferencesContext
 
-  constructor(runtime: ProfilePreferencesRuntime, scheduling: WriteSchedulingOperations) {
-    this[profilePreferencesContext] = { runtime, scheduling }
+  constructor(
+    runtime: ProfilePreferencesRuntime,
+    scheduling: WriteSchedulingOperations,
+    managed: Partial<ManagedSettings>
+  ) {
+    this[profilePreferencesContext] = { runtime, scheduling, managed }
   }
 
   getSettings(): GlobalSettings {
-    return this[profilePreferencesContext].runtime.state.settings
+    const { runtime, managed } = this[profilePreferencesContext]
+    return applyManagedSettings(runtime.state.settings, managed)
   }
 
   onSettingsChanged(
@@ -92,7 +103,13 @@ export class ProfilePreferences {
     updates: Partial<GlobalSettings>,
     options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
   ): GlobalSettings {
-    return updateSettingsOperation(getSettingsMutationOperations(this), updates, options)
+    const { managed } = this[profilePreferencesContext]
+    updateSettingsOperation(
+      getSettingsMutationOperations(this),
+      filterManagedUpdates(updates, managed),
+      options
+    )
+    return this.getSettings()
   }
 
   async updateSettingsAndFlush(
@@ -105,7 +122,11 @@ export class ProfilePreferences {
       const previous = runtime.state.settings
       const next = this.updateSettings(updates)
       const previousEntries = new Map(Object.entries(previous))
-      const updateKeys = new Set(Object.keys(updates))
+      const updateKeys = new Set(
+        Object.keys(updates).filter(
+          (key) => !(key in this[profilePreferencesContext].managed) && key !== 'managedSettings'
+        )
+      )
       changedUpdates = Object.fromEntries(
         Object.entries(next).filter(
           ([key, value]) => updateKeys.has(key) && !Object.is(previousEntries.get(key), value)
@@ -234,7 +255,7 @@ export function notifySettingsChanged(
   originWebContentsId?: number
 ): void {
   for (const listener of owner[profilePreferencesContext].runtime.settingsChangeListeners) {
-    listener(updates, owner[profilePreferencesContext].runtime.state.settings, originWebContentsId)
+    listener(updates, owner.getSettings(), originWebContentsId)
   }
 }
 

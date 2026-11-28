@@ -1,4 +1,5 @@
 import { Store } from '../../loading-store/store'
+import { readManagedSettings } from '../../loading-store/profile-preferences/managed-settings'
 import {
   prepareProfileStateStore,
   type ProfileStateStoreFactoryOptions,
@@ -24,13 +25,14 @@ export async function createLiveProfileStateStore(
     workerOptions
   )
   try {
-    await authority.ready
+    const [, managedSettings] = await Promise.all([authority.ready, readManagedSettings()])
     const initialAuthorityState = initial.takeParsedState
       ? { authority, takeParsedState: () => parsed }
       : { authority, serializedState }
     return {
       ...prepared,
       store: new Store({
+        managedSettings,
         dataFile: options.dataFile,
         storageAuthority: options.storageAuthority,
         initializeHomeWorkspace: options.initializeHomeWorkspace,

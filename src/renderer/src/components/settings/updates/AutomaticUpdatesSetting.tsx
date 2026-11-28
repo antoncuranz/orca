@@ -13,10 +13,14 @@ import { getAutomaticUpdatesSettingCopy } from './automatic-updates-copy'
 export function AutomaticUpdatesSetting(): React.JSX.Element {
   const t = useTranslate()
   const enabled = useAppStore((state) => state.settings?.automaticUpdates === true)
+  const managed = useAppStore(
+    (state) => state.settings?.managedSettings?.includes('automaticUpdates') === true
+  )
   const settingsLoaded = useAppStore((state) => state.settings !== null)
   const updateSettings = useAppStore((state) => state.updateSettingsOrThrow)
   const switchId = useId()
   const [saving, setSaving] = useState(false)
+  const managedLabel = t('settings.managedByConfiguration', 'Managed by configuration.')
   const { title, description } = getAutomaticUpdatesSettingCopy(t)
 
   function toggleAutomaticUpdates(): void {
@@ -29,9 +33,13 @@ export function AutomaticUpdatesSetting(): React.JSX.Element {
   }
 
   return (
-    <SearchableSetting title={title} description={description}>
+    <SearchableSetting
+      title={title}
+      description={managed ? `${description} ${managedLabel}` : description}
+    >
       <SettingsRow
         label={title}
+        description={managed ? managedLabel : undefined}
         htmlFor={switchId}
         labelAccessory={
           <Tooltip>
@@ -47,6 +55,7 @@ export function AutomaticUpdatesSetting(): React.JSX.Element {
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4} className="max-w-xs">
               {description}
+              {managed && ` ${managedLabel}`}
             </TooltipContent>
           </Tooltip>
         }
@@ -55,7 +64,7 @@ export function AutomaticUpdatesSetting(): React.JSX.Element {
             id={switchId}
             checked={enabled}
             onCheckedChange={toggleAutomaticUpdates}
-            disabled={!settingsLoaded || saving}
+            disabled={!settingsLoaded || saving || managed}
           />
         }
       />

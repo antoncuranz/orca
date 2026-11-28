@@ -22,7 +22,8 @@ The fork commits, oldest first:
    It edits Orca source files. A conflict on a rebase can occur only in this commit.
 2. `ci(fork): ...` and `docs(fork): ...`: the release workflow, the rebase script and this file.
    These commits only add new files. They do not conflict.
-3. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
+3. `feat(fork): manage update settings` adds the settings overlay and its UI.
+4. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
    The script removes this commit before the rebase and makes it again after the rebase.
    Do not resolve conflicts in generated files by hand.
 
@@ -46,7 +47,7 @@ request with the new version and hash.
 
 ## Conflicts
 
-A conflict can occur only in commit 1. Orca changed a file that this commit also changes.
+A conflict can occur in either source-changing fork commit. Orca changed a file that this commit also changes.
 Use these rules:
 
 - Keep all of Orca's new code. Add the fork change again on top of it.
@@ -89,3 +90,11 @@ Then run `fork/rebase-onto-release.sh --finish` again.
 3. Add the commit and its files to the lists in this file.
 
 Keep fork changes small. Prefer new files to edits of Orca files. Each edit of an Orca file can cause a conflict on a later rebase.
+
+## Managed update settings
+
+The fork reads `~/.config/orca/managed-settings.json` on startup. Supported keys are
+`automaticUpdates` (boolean) and `pluginUpdatePolicy` (`auto` or `manual`). Managed values
+override profile settings until removed and cannot be changed through Orca. Invalid files are
+ignored and reported in the main process log. Restart Orca after changing the file. Do not put
+secrets in the file. `ORCA_MANAGED_SETTINGS_FILE` can override the path.

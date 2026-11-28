@@ -703,6 +703,7 @@
     "refreshingDetails": "Check-Details werden aktualisiert…"
   },
   "settings": {
+    "managedByConfiguration": "Durch Konfiguration verwaltet.",
     "chat": {
       "permissionsAgentsLink": "Einstellungen → Agenten",
       "permissionsTitle": "Berechtigungen für neue Chats",

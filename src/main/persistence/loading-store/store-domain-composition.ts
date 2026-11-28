@@ -10,6 +10,7 @@ import { scheduleSave, WriteSchedulingOperations } from './profile-writing/write
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
 import { WriteFlushBarrierOperations } from './profile-writing/write-flush-barriers'
 import { ProfilePreferences } from './profile-preferences/profile-preferences'
+import type { ManagedSettings } from './profile-preferences/managed-settings'
 import { RepoLifecycleOperations } from './project-catalog/repo-lifecycle-operations'
 import { TerminalBindingRecoveryOperations } from './terminal-bindings/terminal-binding-recovery'
 import { SessionHostPartitionOperations } from './workspace-sessions/session-host-partitions'
@@ -134,7 +135,10 @@ export function installStoreDomainContexts(target: Store, domains: StoreDomains)
   }
 }
 
-export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
+export function createStoreDomains(
+  runtime: StoreRuntimeState,
+  managed: Partial<ManagedSettings> = {}
+): StoreDomains {
   const adaptation = new LoadedStateAdaptationOperations(runtime)
   const cohorts = new LoadedCohortMigrationOperations(runtime)
   const loader = new LoadedStateParsingOperations(runtime, cohorts)
@@ -142,7 +146,7 @@ export function createStoreDomains(runtime: StoreRuntimeState): StoreDomains {
   const writes = new PrimaryStateWriteOperations(runtime, serialization)
   const scheduling = new WriteSchedulingOperations(runtime, writes)
   const flushBarriers = new WriteFlushBarrierOperations(runtime, writes)
-  const preferences = new ProfilePreferences(runtime, scheduling)
+  const preferences = new ProfilePreferences(runtime, scheduling, managed)
   const repos = new RepoLifecycleOperations(runtime, scheduling)
   const bindingRecovery = new TerminalBindingRecoveryOperations(runtime)
   const sessions = new SessionHostPartitionOperations(runtime, scheduling, bindingRecovery)
