@@ -7,6 +7,7 @@
 import type { PluginDeclarativeNode } from '../declarative/plugin-declarative-catalog'
 import type { PluginShotAct, PluginShotActResult } from './plugin-shot-acts'
 import type { PluginCommandAliasActionId } from '../contributions/plugin-command-actions'
+import type { GitBranchChangeStatus } from '../../git/status/git-status-types'
 
 export const PLUGIN_VIEW_REQUEST_CHANNEL = 'plugins:viewRequest'
 export const PLUGIN_VIEW_REPLY_CHANNEL = 'plugins:viewReply'
@@ -73,6 +74,17 @@ export type PluginViewRequestBody =
   | { kind: 'end-capture'; captureId?: string }
   /** A plugin worker's `editor.open`: a workspace file, by path inside the workspace. */
   | { kind: 'open-file'; worktreeId: string; relativePath: string }
+  /** A plugin worker's `editor.openCommitDiff`: one file between two commits, in a diff tab. */
+  | {
+      kind: 'open-commit-diff'
+      worktreeId: string
+      relativePath: string
+      oldRelativePath?: string
+      commitOid: string
+      baseOid: string | null
+      status?: GitBranchChangeStatus
+      subject?: string
+    }
   /** A plugin worker's `commands.run`: always the built-in action, never a plugin's override. */
   | { kind: 'run-action'; action: PluginCommandAliasActionId }
   /** A plugin worker's `workspace.open` of a folder workspace, which the runtime cannot activate. */
@@ -87,6 +99,11 @@ export type PluginViewReplay = {
 }
 
 export type PluginViewRequest = PluginViewRequestBody & { requestId: string }
+
+export type PluginOpenCommitDiffRequest = Omit<
+  Extract<PluginViewRequestBody, { kind: 'open-commit-diff' }>,
+  'kind'
+>
 
 export type PluginViewDrawnPanel = {
   /** CSS pixels in the window's viewport. */

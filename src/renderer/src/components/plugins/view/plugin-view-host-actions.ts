@@ -12,7 +12,7 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 
-/** A plugin worker's `editor.open` and `commands.run`, run in this window. */
+/** A plugin worker's `editor.open`, `editor.openCommitDiff` and `commands.run`, run in this window. */
 
 const fail = (requestId: string, code: string, message: string): PluginViewReply => ({
   requestId,
@@ -20,6 +20,9 @@ const fail = (requestId: string, code: string, message: string): PluginViewReply
   code,
   message
 })
+
+const slashPath = (relativePath: string): string =>
+  relativePath.split(/[\\/]/).filter(Boolean).join('/')
 
 /** The workspace path and a relative one joined with the workspace's own separator. */
 function workspaceFilePath(worktreePath: string, relativePath: string): string {
@@ -61,11 +64,43 @@ export function openWorkspaceFile(
   useAppStore.getState().openFile(
     {
       filePath,
-      relativePath: relativePath.split(/[\\/]/).filter(Boolean).join('/'),
+      relativePath: slashPath(relativePath),
       worktreeId: workspace.id,
       language: detectLanguage(filePath),
       mode: 'edit'
     },
+    { preview: false }
+  )
+  return { requestId, ok: true }
+}
+
+export function openWorkspaceCommitDiff(
+  request: Extract<PluginViewRequest, { kind: 'open-commit-diff' }>
+): PluginViewReply {
+  const { requestId, worktreeId, commitOid, baseOid, status, subject } = request
+  const workspace = resolveWorkspace(worktreeId)
+  if (!workspace) {
+    return fail(requestId, 'workspace_not_found', `This window does not list ${worktreeId}.`)
+  }
+  const path = slashPath(request.relativePath)
+  const oldPath = request.oldRelativePath ? slashPath(request.oldRelativePath) : undefined
+  const renamed = oldPath !== undefined && oldPath !== path
+  useAppStore.getState().openCommitDiff(
+    workspace.id,
+    workspace.root,
+    {
+      path,
+      status: status ?? (baseOid === null ? 'added' : renamed ? 'renamed' : 'modified'),
+      ...(renamed ? { oldPath } : {})
+    },
+    {
+      commitOid,
+      parentOid: baseOid,
+      compareRef: commitOid.slice(0, 7),
+      baseRef: baseOid ? baseOid.slice(0, 7) : 'empty tree',
+      ...(subject ? { subject } : {})
+    },
+    detectLanguage(path),
     { preview: false }
   )
   return { requestId, ok: true }
