@@ -39,6 +39,7 @@ import { pickWorkspaceToShow } from './plugin-view-workspace-pick'
 import {
   openFolderWorkspace,
   openWorkspaceFile,
+  openWorkspaceCommitDiff,
   runBuiltInAction
 } from './plugin-view-host-actions'
 
@@ -236,6 +237,8 @@ export async function handlePluginViewRequest(
         return await captureChrome(request)
       case 'open-file':
         return openWorkspaceFile(request)
+      case 'open-commit-diff':
+        return openWorkspaceCommitDiff(request)
       case 'run-action':
         return runBuiltInAction(request)
       case 'open-folder-workspace':
