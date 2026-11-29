@@ -49,6 +49,7 @@ import {
 
 export type SettingsMutationOperations = {
   state: PersistedState
+  preserveManagedSettings?: (current: GlobalSettings, previous: GlobalSettings) => GlobalSettings
   bumpLocalWorktreeScanGeneration: (repoId: string) => void
   removeRetainedBlob: ProtectedSecretPersistence['removeRetainedBlob']
   scheduleSave: () => void
@@ -284,6 +285,12 @@ export function updateSettings(
       ...sanitizedUpdates.notifications
     }),
     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
+  }
+  if (operations.preserveManagedSettings) {
+    operations.state.settings = operations.preserveManagedSettings(
+      operations.state.settings,
+      previousSettings
+    )
   }
   publishSettingsUpdate(operations, updates, sanitizedUpdates, previousSettings, options)
   return operations.state.settings
