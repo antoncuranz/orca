@@ -19,10 +19,11 @@ The fork commits, oldest first:
 1. `feat(plugins): open a file's diff between two commits with editor.openCommitDiff`.
    Adds the plugin host method `editor.openCommitDiff` (host API 1.11). The Git Log plugin
    (antoncuranz/orca-git-log-panel) calls it to open commit diffs in Orca's own diff tab.
-   It edits Orca source files. A conflict on a rebase can occur only in this commit.
+   It edits Orca source files and can conflict during a rebase.
 2. `ci(fork): ...` and `docs(fork): ...`: the release workflow, the rebase script and this file.
    These commits only add new files. They do not conflict.
-3. `feat(fork): manage update settings` adds the settings overlay and its UI.
+3. `feat(fork): manage update settings` and `feat(fork): generalize managed settings` add
+   the settings overlay and its UI. These source changes can also conflict during a rebase.
 4. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
    The script removes this commit before the rebase and makes it again after the rebase.
    Do not resolve conflicts in generated files by hand.
@@ -91,10 +92,12 @@ Then run `fork/rebase-onto-release.sh --finish` again.
 
 Keep fork changes small. Prefer new files to edits of Orca files. Each edit of an Orca file can cause a conflict on a later rebase.
 
-## Managed update settings
+## Managed settings
 
-The fork reads `~/.config/orca/managed-settings.json` on startup. Supported keys are
-`automaticUpdates` (boolean) and `pluginUpdatePolicy` (`auto` or `manual`). Managed values
-override profile settings until removed and cannot be changed through Orca. Invalid files are
-ignored and reported in the main process log. Restart Orca after changing the file. Do not put
-secrets in the file. `ORCA_MANAGED_SETTINGS_FILE` can override the path.
+The fork reads `~/.config/orca/managed-settings.json` on startup. Each JSON attribute overrides
+that setting in the active profile; nested objects merge recursively and arrays replace the saved
+array. Values are not schema-validated: use setting names and values supported by that Orca version.
+Remove an attribute to reveal the saved profile value. Conflicting settings writes are rejected.
+The automatic update controls indicate when they are managed; other settings may appear editable.
+Invalid JSON is ignored and reported in the main process log. Restart Orca after changing the file.
+Do not put secrets in the file. `ORCA_MANAGED_SETTINGS_FILE` can override the path.
