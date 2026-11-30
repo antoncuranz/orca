@@ -12,22 +12,34 @@ export type SpawnLspServer = (
 export function createLspServerSpawner(dataDirectory: string): SpawnLspServer {
   return (descriptor, rootPath) => {
     let args = descriptor.args
-    if (descriptor.serverId === 'jdtls') {
-      // The JDT LS wrapper defaults to a cache shared by checkouts with the same basename.
-      const workspaceKey = createHash('sha256').update(rootPath).digest('hex')
-      const workspaceData = join(dataDirectory, 'jdtls', workspaceKey)
-      args = [
-        ...args,
-        '-data',
-        join(workspaceData, 'workspace'),
-        '-configuration',
-        join(workspaceData, 'configuration')
-      ]
+    const { serverId } = descriptor
+    if (serverId === 'jdtls' || serverId === 'intellij-server') {
+      // Both servers lock their on-disk state. Keep Orca's workspace copies independent.
+      const workspaceData = join(
+        dataDirectory,
+        serverId,
+        createHash('sha256').update(rootPath).digest('hex')
+      )
+      args =
+        serverId === 'jdtls'
+          ? [
+              ...args,
+              '-data',
+              join(workspaceData, 'workspace'),
+              '-configuration',
+              join(workspaceData, 'configuration')
+            ]
+          : [...args, '--system-path', workspaceData]
     }
     const child = spawnProcess({
       program: descriptor.command,
       args: [...args],
       cwd: rootPath,
+      // The JetBrains launcher's debug output goes to stdout, which carries JSON-RPC.
+      env:
+        serverId === 'intellij-server'
+          ? { ...process.env, IJ_LAUNCHER_DEBUG: undefined }
+          : undefined,
       stdio: 'pipe'
     })
     child.stderr.resume()

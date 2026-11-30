@@ -27,6 +27,12 @@ const JAVA_SERVER_DESCRIPTORS: Record<JavaLanguageServer, LspServerDescriptor> =
     command: 'metals-v2',
     args: [],
     initializeTimeoutMs: 60_000
+  },
+  'intellij-server': {
+    serverId: 'intellij-server',
+    command: 'intellij-server',
+    args: ['--stdio', '--data-sharing=none'],
+    initializeTimeoutMs: 120_000
   }
 }
 
