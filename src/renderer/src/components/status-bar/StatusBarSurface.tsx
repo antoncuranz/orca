@@ -9,6 +9,7 @@ import { UpdateStatusSegment } from './updates/UpdateStatusSegment'
 import { SkillUpdateStatusSegment } from './updates/SkillUpdateStatusSegment'
 import { AgentCliUpdateStatusSegment } from './updates/AgentCliUpdateStatusSegment'
 import { NativeChatResumeStatusSegment } from './NativeChatResumeStatusSegment'
+import { LspStatusSegment } from './LspStatusSegment'
 import { CaffeinateStatusSegment } from './CaffeinateStatusSegment'
 import { PluginsStatusSegment } from './plugins/PluginsStatusSegment'
 import { PluginStatusBarItems } from './plugins/PluginStatusBarItems'
@@ -114,6 +115,7 @@ export function StatusBarSurface({
             <>
               {showPluginsSegment ? <PluginsStatusSegment /> : null}
               <PluginStatusBarItems />
+              <LspStatusSegment />
               <CaffeinateStatusSegment />
             </>
           ) : null}
