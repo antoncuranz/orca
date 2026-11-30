@@ -11,6 +11,15 @@ export const LSP_REQUEST_METHODS = [
 
 export type LspRequestMethod = (typeof LSP_REQUEST_METHODS)[number]
 
+export const JAVA_LANGUAGE_SERVERS = ['jdtls', 'lathe', 'metals-v2'] as const
+export type JavaLanguageServer = (typeof JAVA_LANGUAGE_SERVERS)[number]
+
+export type LspSettings = { javaLanguageServer?: JavaLanguageServer }
+
+export function normalizeJavaLanguageServer(value: unknown): JavaLanguageServer {
+  return JAVA_LANGUAGE_SERVERS.find((server) => server === value) ?? 'jdtls'
+}
+
 export type LspOpenDocumentArgs = {
   /** Absolute local path of the file being edited. */
   filePath: string

@@ -1,6 +1,11 @@
 import { pathToFileURL } from 'node:url'
 import { jsonObject, jsonProperty } from '../../shared/json-stream/json-value-property'
-import type { LspOpenDocumentResult, LspRequestMethod } from '../../shared/lsp-types'
+import type {
+  JavaLanguageServer,
+  LspOpenDocumentArgs,
+  LspOpenDocumentResult,
+  LspRequestMethod
+} from '../../shared/lsp-types'
 import { canonicalFileUriKey } from './lsp-file-uri-key'
 import { buildLspInitializeParams } from './lsp-initialize-params'
 import { encodeLspMessage, LspMessageDecoder } from './lsp-message-framing'
@@ -22,6 +27,7 @@ export type LspSessionManager = ReturnType<typeof createLspSessionManager>
 export function createLspSessionManager(deps: {
   spawnServer: SpawnLspServer
   resolveCommand?: (command: string) => Promise<string | null>
+  javaLanguageServer?: JavaLanguageServer
 }) {
   const sessionsByKey = new Map<string, LspSession>()
   const sessionsById = new Map<string, LspSession>()
@@ -189,13 +195,12 @@ export function createLspSessionManager(deps: {
     pullDiagnostics: false
   }
 
-  async function openDocument(args: {
-    filePath: string
-    rootPath: string
-    languageId: string
-    text: string
-  }): Promise<LspOpenDocumentResult> {
-    const descriptor = await resolveLspServerForLanguage(args.languageId, deps.resolveCommand)
+  async function openDocument(args: LspOpenDocumentArgs): Promise<LspOpenDocumentResult> {
+    const descriptor = await resolveLspServerForLanguage(
+      args.languageId,
+      deps.resolveCommand,
+      deps.javaLanguageServer
+    )
     if (!descriptor) {
       return noSession
     }
