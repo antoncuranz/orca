@@ -214,9 +214,15 @@ declare module 'orca/host' {
       result: { ran: true }
       surfaces: "worker"
     }
-    /** Opens one file's changes between two commits in Orca's diff tab, as Source Control's commit history does: `base` on the left, `commit` on the right. `base` can be any earlier commit, so a multi-commit selection shows as one diff. Desktop app only. Since host API 1.11. */
+    /** Opens one file's changes between two commits in Orca's diff tab: `base` on the left, `commit` on the right. `base` can be any earlier commit. Hosts offering `editor.openCommitChanges` also accept `preview: true` for a replaceable tab. Desktop app only. Since host API 1.11. */
     "editor.openCommitDiff": {
-      params: { workspaceId: string; path: string; oldPath?: string; commit: string; base: string | null; status?: "modified" | "added" | "deleted" | "renamed" | "copied"; subject?: string }
+      params: { workspaceId: string; path: string; oldPath?: string; commit: string; base: string | null; status?: "modified" | "added" | "deleted" | "renamed" | "copied"; subject?: string; preview?: boolean }
+      result: { opened: true }
+      surfaces: "worker"
+    }
+    /** Opens all changes in a commit against its first parent in Orca’s combined diff. Pass `preview: true` for a replaceable tab. Desktop app only. Since host API 1.11. */
+    "editor.openCommitChanges": {
+      params: { workspaceId: string; commit: string; subject?: string; preview?: boolean }
       result: { opened: true }
       surfaces: "worker"
     }

@@ -196,7 +196,7 @@ export type EditorFilesSlice = {
     entry: GitBranchChangeEntry,
     compare: CommitCompareLike,
     language: string,
-    options?: EditorOpenTargetOptions
+    options?: EditorOpenTargetOptions & { selection?: EditorTabSelection }
   ) => void
   openAllDiffs: (
     worktreeId: string,
@@ -259,6 +259,6 @@ export type EditorFilesSlice = {
     entries: GitBranchChangeEntry[],
     subject?: string,
     message?: string,
-    options?: EditorOpenTargetOptions
+    options?: EditorOpenTargetOptions & { selection?: EditorTabSelection }
   ) => void
 }
