@@ -4,6 +4,7 @@ import { findFirstIndexedWorktree } from '@/lib/workspace/ownership/worktree-run
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { EditorContent } from '../EditorContent'
 import { EditorPanelHeader } from './header/EditorPanelHeader'
+import type { IPosition } from 'monaco-editor'
 import { UntitledFileRenameDialog } from './untitled-rename/UntitledFileRenameDialog'
 import type { getEditorPanelRenderModel } from './editor-panel-render-model'
 import type { DiffContent, FileContent } from '../loading/editor-panel-content-types'
@@ -35,7 +36,7 @@ type EditorPanelShellProps = {
   renameError: string | null
   disableRenameBrowse: boolean
   onCopyPath: () => void
-  onOpenDiffTargetFile: (preferredMarkdownViewMode?: 'rich') => void
+  onOpenDiffTargetFile: (preferredMarkdownViewMode?: 'rich', cursor?: IPosition | null) => void
   onOpenPreview: () => void
   onOpenMarkdownPreview: () => void
   onToggleSideBySide: () => void

@@ -15,7 +15,8 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 const serverLabels: Record<JavaLanguageServer, string> = {
   jdtls: 'Eclipse JDT LS',
   lathe: 'Lathe',
-  'metals-v2': 'Metals v2'
+  'metals-v2': 'Metals v2',
+  'intellij-server': 'IntelliJ IDEA'
 }
 
 export function getJavaLanguageServerSearchEntry(t: Translate = translate) {
@@ -27,7 +28,7 @@ export function getJavaLanguageServerSearchEntry(t: Translate = translate) {
     ),
     keywords: translateSearchKeyword(
       'settings.javaLanguageServer.keywords',
-      'java lsp jdtls lathe metals',
+      'java lsp jdtls lathe metals intellij jetbrains',
       undefined,
       t
     )
@@ -53,6 +54,10 @@ export function JavaLanguageServerSetting({
     'metals-v2': t(
       'settings.javaLanguageServer.metalsSetup',
       'Install a Metals v2 launcher named metals-v2 on Orca’s PATH.'
+    ),
+    'intellij-server': t(
+      'settings.javaLanguageServer.intellijSetup',
+      'Add intellij-server to Orca’s PATH after accepting JetBrains’ license terms and activating the server.'
     )
   }
   const controlId = `${GENERAL_SETTING_ANCHORS.javaLanguageServer}-select`

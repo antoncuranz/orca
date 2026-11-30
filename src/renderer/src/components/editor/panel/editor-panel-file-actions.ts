@@ -3,31 +3,44 @@ import { editorViewPlacement } from '@/store/slices/editor/tabs/editor-view-plac
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { getEditorPanelRenderModel } from './editor-panel-render-model'
+import type { IPosition } from 'monaco-editor'
 
 export function editorPanelFileActions(
   file: OpenFile,
   viewStateId: string | null,
   model: Pick<ReturnType<typeof getEditorPanelRenderModel>, 'openFileState' | 'resolvedLanguage'>
 ) {
-  const handleOpenDiffTargetFile = (preferredMarkdownViewMode?: 'rich'): void => {
+  const handleOpenDiffTargetFile = (
+    preferredMarkdownViewMode?: 'rich',
+    cursor?: IPosition | null
+  ): void => {
     if (!model.openFileState.canOpen) {
       return
     }
     const { openFile, setEditorViewMode, setMarkdownViewMode } = useAppStore.getState()
+    const language = detectLanguage(file.relativePath)
     const openedFileId = openFile(
       {
         filePath: file.filePath,
         relativePath: file.relativePath,
         worktreeId: file.worktreeId,
         runtimeEnvironmentId: file.runtimeEnvironmentId,
-        language: detectLanguage(file.relativePath),
+        language,
         mode: 'edit'
       },
-      editorViewPlacement(useAppStore.getState(), file, viewStateId)
+      {
+        ...editorViewPlacement(useAppStore.getState(), file, viewStateId),
+        ...(cursor && {
+          focusEditor: true,
+          revealPosition: { line: cursor.lineNumber, column: cursor.column }
+        })
+      }
     )
-    if (preferredMarkdownViewMode) {
+    if (cursor || preferredMarkdownViewMode) {
       setEditorViewMode(openedFileId, 'edit')
-      setMarkdownViewMode(openedFileId, preferredMarkdownViewMode)
+      if (language === 'markdown') {
+        setMarkdownViewMode(openedFileId, cursor ? 'source' : (preferredMarkdownViewMode ?? 'rich'))
+      }
     }
   }
   const handleOpenMarkdownPreview = (): void => {

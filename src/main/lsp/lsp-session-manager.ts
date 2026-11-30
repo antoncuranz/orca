@@ -13,6 +13,11 @@ import { resolveLspServerForLanguage, toLspDocumentLanguageId } from './lsp-serv
 import type { LspServerDescriptor } from './lsp-server-catalog'
 import type { SpawnLspServer } from './lsp-server-spawn'
 import type { LspDiagnosticsListener, LspSession, OpenDocumentState } from './lsp-session-state'
+import {
+  buildLspDocumentChange,
+  createLspDocumentState,
+  usesIncrementalLspSync
+} from './lsp-document-sync'
 
 export type { LspDiagnosticsListener } from './lsp-session-state'
 
@@ -159,6 +164,7 @@ export function createLspSessionManager(deps: {
       documentsByUri: new Map(),
       initialization: Promise.resolve(),
       pullDiagnostics: false,
+      incrementalSync: false,
       idleTimer: null,
       disposed: false
     }
@@ -180,6 +186,7 @@ export function createLspSessionManager(deps: {
     ).then((result) => {
       const capabilities = jsonProperty(result, 'capabilities')
       session.pullDiagnostics = Boolean(jsonProperty(capabilities, 'diagnosticProvider'))
+      session.incrementalSync = usesIncrementalLspSync(capabilities)
       send(session, { jsonrpc: '2.0', method: 'initialized', params: {} })
     })
     // Why: a failed handshake must not surface as an unhandled rejection; open
@@ -234,9 +241,12 @@ export function createLspSessionManager(deps: {
       existing.refCount++
       // Why: a second surface (diff pane vs editor tab) can open the same file
       // with different text; last writer wins so the server tracks what's shown.
-      sendDidChange(session, existing.fileUri, existing, args.text)
+      sendDidChange(session, existing, args.text)
     } else {
-      session.documentsByUri.set(documentKey, { fileUri, version: 1, refCount: 1 })
+      session.documentsByUri.set(
+        documentKey,
+        createLspDocumentState(fileUri, args.text, session.incrementalSync)
+      )
       send(session, {
         jsonrpc: '2.0',
         method: 'textDocument/didOpen',
@@ -258,20 +268,11 @@ export function createLspSessionManager(deps: {
     }
   }
 
-  function sendDidChange(
-    session: LspSession,
-    fileUri: string,
-    document: OpenDocumentState,
-    text: string
-  ): void {
-    document.version++
+  function sendDidChange(session: LspSession, document: OpenDocumentState, text: string): void {
     send(session, {
       jsonrpc: '2.0',
       method: 'textDocument/didChange',
-      params: {
-        textDocument: { uri: fileUri, version: document.version },
-        contentChanges: [{ text }]
-      }
+      params: buildLspDocumentChange(document, text)
     })
   }
 
@@ -281,7 +282,7 @@ export function createLspSessionManager(deps: {
     if (!session || !document) {
       return
     }
-    sendDidChange(session, document.fileUri, document, text)
+    sendDidChange(session, document, text)
   }
 
   function closeDocument(sessionId: string, fileUri: string): void {
