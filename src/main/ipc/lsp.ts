@@ -6,6 +6,7 @@ import { isWslUncPath } from '../../shared/file-access/wsl-paths'
 import { jsonProperty } from '../../shared/json-stream/json-value-property'
 import {
   LSP_REQUEST_METHODS,
+  normalizeJavaLanguageServer,
   type LspChangeDocumentArgs,
   type LspCloseDocumentArgs,
   type LspOpenDocumentArgs,
@@ -20,7 +21,8 @@ import { isDescendantOrEqualExact } from '../filesystem/local-file-io/filesystem
 
 export function registerLspHandlers(store: Store): void {
   const manager = createLspSessionManager({
-    spawnServer: createLspServerSpawner(join(app.getPath('userData'), 'language-servers'))
+    spawnServer: createLspServerSpawner(join(app.getPath('userData'), 'language-servers')),
+    javaLanguageServer: normalizeJavaLanguageServer(store.getSettings().javaLanguageServer)
   })
   const rendererDocuments = new Map<WebContents, Map<string, LspCloseDocumentArgs[]>>()
   const observedRenderers = new WeakSet<WebContents>()

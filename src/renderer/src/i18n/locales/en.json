@@ -1930,6 +1930,15 @@
       "lf": "LF",
       "crlf": "CRLF"
     },
+    "javaLanguageServer": {
+      "title": "Java language server",
+      "description": "For Java files in local workspaces. Restart Orca to apply changes.",
+      "keywords": "java lsp jdtls lathe metals intellij jetbrains",
+      "jdtlsSetup": "Install jdtls on Orca’s PATH.",
+      "latheSetup": "Set up Lathe in your build and add its installed launcher directory to Orca’s PATH.",
+      "metalsSetup": "Install a Metals v2 launcher named metals-v2 on Orca’s PATH.",
+      "intellijSetup": "Add intellij-server to Orca’s PATH after accepting JetBrains’ license terms and activating the server."
+    },
     "repositoryFormatter": {
       "description": "Use this project’s formatter for Format on Save.",
       "saveFailed": "Could not save formatter settings.",

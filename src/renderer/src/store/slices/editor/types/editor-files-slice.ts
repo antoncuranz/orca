@@ -46,6 +46,7 @@ export type OpenFileOptions = {
   suppressActiveRuntimeFallback?: boolean
   forceContentReload?: boolean
   focusEditor?: boolean
+  revealPosition?: { line: number; column: number }
   reopenId?: string
   selection?: EditorTabSelection
   /** Where in its group a reopened tab goes back to, when the open makes a new tab. */
