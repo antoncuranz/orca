@@ -181,7 +181,10 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   }),
   'editor.openCommitDiff': bind(
     api['editor.openCommitDiff'],
-    async ({ workspaceId, path, oldPath, commit, base, status, subject }, { services, scope }) => {
+    async (
+      { workspaceId, path, oldPath, commit, base, status, subject, preview },
+      { services, scope }
+    ) => {
       scope.assertActive()
       await renderer(services).openCommitDiff({
         worktreeId: workspaceId,
@@ -190,7 +193,21 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
         commitOid: commit,
         baseOid: base,
         ...(status ? { status } : {}),
-        ...(subject ? { subject } : {})
+        ...(subject ? { subject } : {}),
+        preview
+      })
+      return { opened: true as const }
+    }
+  ),
+  'editor.openCommitChanges': bind(
+    api['editor.openCommitChanges'],
+    async ({ workspaceId, commit, subject, preview }, { services, scope }) => {
+      scope.assertActive()
+      await renderer(services).openCommitChanges({
+        worktreeId: workspaceId,
+        commitOid: commit,
+        subject,
+        preview
       })
       return { opened: true as const }
     }

@@ -11,6 +11,8 @@ import {
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { getEditorFileReadContext } from '@/lib/editor/file-operations/editor-file-operation-owner'
+import { getRuntimeGitCommitCompare } from '@/runtime/source-control/git/runtime-git-diff-client'
 
 /** A plugin worker's `editor.open`, `editor.openCommitDiff` and `commands.run`, run in this window. */
 
@@ -77,7 +79,7 @@ export function openWorkspaceFile(
 export function openWorkspaceCommitDiff(
   request: Extract<PluginViewRequest, { kind: 'open-commit-diff' }>
 ): PluginViewReply {
-  const { requestId, worktreeId, commitOid, baseOid, status, subject } = request
+  const { requestId, worktreeId, commitOid, baseOid, status, subject, preview } = request
   const workspace = resolveWorkspace(worktreeId)
   if (!workspace) {
     return fail(requestId, 'workspace_not_found', `This window does not list ${worktreeId}.`)
@@ -101,8 +103,37 @@ export function openWorkspaceCommitDiff(
       ...(subject ? { subject } : {})
     },
     detectLanguage(path),
-    { preview: false }
+    { preview, selection: preview ? 'background' : 'focus' }
   )
+  return { requestId, ok: true }
+}
+
+export async function openWorkspaceCommitChanges(
+  request: Extract<PluginViewRequest, { kind: 'open-commit-changes' }>
+): Promise<PluginViewReply> {
+  const { requestId, worktreeId, commitOid, subject, preview } = request
+  const workspace = resolveWorkspace(worktreeId)
+  if (!workspace) {
+    return fail(requestId, 'workspace_not_found', `This window does not list ${worktreeId}.`)
+  }
+  const { target, connectionId } = getEditorFileReadContext(
+    useAppStore.getState(),
+    { worktreeId: workspace.id },
+    workspace.root
+  )
+  const { summary, entries } = await getRuntimeGitCommitCompare(
+    { target, connectionId, worktreeId: workspace.id, worktreePath: workspace.root },
+    commitOid
+  )
+  if (summary.status !== 'ready') {
+    return fail(requestId, 'action_failed', summary.errorMessage ?? 'Failed to load commit diff')
+  }
+  useAppStore
+    .getState()
+    .openCommitAllDiffs(workspace.id, workspace.root, summary, entries, subject, undefined, {
+      preview,
+      selection: preview ? 'background' : 'focus'
+    })
   return { requestId, ok: true }
 }
 

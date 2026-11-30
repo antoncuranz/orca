@@ -39,7 +39,16 @@ const editorOpenCommitDiffParams = lazyZodSchema(() =>
     /** Shown in the tab; derived from `base` and `oldPath` when absent. */
     status: z.enum(['modified', 'added', 'deleted', 'renamed', 'copied']).optional(),
     /** A one-line description of the change, such as the commit subject. */
-    subject: z.string().max(PLUGIN_HOST_TEXT_MAX_LENGTH).optional()
+    subject: z.string().max(PLUGIN_HOST_TEXT_MAX_LENGTH).optional(),
+    preview: z.boolean().optional()
+  })
+)
+const editorOpenCommitChangesParams = lazyZodSchema(() =>
+  z.strictObject({
+    workspaceId: pluginWorkspaceIdSchema,
+    commit: commitId,
+    subject: z.string().max(PLUGIN_HOST_TEXT_MAX_LENGTH).optional(),
+    preview: z.boolean().optional()
   })
 )
 const editorOpenCommitDiffResult = lazyZodSchema(() => z.object({ opened: z.literal(true) }))
@@ -47,13 +56,24 @@ const editorOpenCommitDiffResult = lazyZodSchema(() => z.object({ opened: z.lite
 export const PLUGIN_EDITOR_COMMIT_DIFF_API = {
   'editor.openCommitDiff': spec({
     summary:
-      "Opens one file's changes between two commits in Orca's diff tab, as Source Control's commit history does: `base` on the left, `commit` on the right. `base` can be any earlier commit, so a multi-commit selection shows as one diff. Desktop app only.",
+      "Opens one file's changes between two commits in Orca's diff tab: `base` on the left, `commit` on the right. `base` can be any earlier commit. Hosts offering `editor.openCommitChanges` also accept `preview: true` for a replaceable tab. Desktop app only.",
     since: 11,
     scope: 'any-workspace',
     capability: 'workspace:write',
     mutation: true,
     surfaces: WORKER_ONLY,
     params: editorOpenCommitDiffParams,
+    result: editorOpenCommitDiffResult
+  }),
+  'editor.openCommitChanges': spec({
+    summary:
+      'Opens all changes in a commit against its first parent in Orca’s combined diff. Pass `preview: true` for a replaceable tab. Desktop app only.',
+    since: 11,
+    scope: 'any-workspace',
+    capability: 'workspace:write',
+    mutation: true,
+    surfaces: WORKER_ONLY,
+    params: editorOpenCommitChangesParams,
     result: editorOpenCommitDiffResult
   })
 }

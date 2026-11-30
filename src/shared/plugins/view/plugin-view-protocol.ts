@@ -84,6 +84,14 @@ export type PluginViewRequestBody =
       baseOid: string | null
       status?: GitBranchChangeStatus
       subject?: string
+      preview?: boolean
+    }
+  | {
+      kind: 'open-commit-changes'
+      worktreeId: string
+      commitOid: string
+      subject?: string
+      preview?: boolean
     }
   /** A plugin worker's `commands.run`: always the built-in action, never a plugin's override. */
   | { kind: 'run-action'; action: PluginCommandAliasActionId }
@@ -102,6 +110,11 @@ export type PluginViewRequest = PluginViewRequestBody & { requestId: string }
 
 export type PluginOpenCommitDiffRequest = Omit<
   Extract<PluginViewRequestBody, { kind: 'open-commit-diff' }>,
+  'kind'
+>
+
+export type PluginOpenCommitChangesRequest = Omit<
+  Extract<PluginViewRequestBody, { kind: 'open-commit-changes' }>,
   'kind'
 >
 

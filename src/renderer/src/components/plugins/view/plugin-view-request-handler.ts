@@ -40,6 +40,7 @@ import {
   openFolderWorkspace,
   openWorkspaceFile,
   openWorkspaceCommitDiff,
+  openWorkspaceCommitChanges,
   runBuiltInAction
 } from './plugin-view-host-actions'
 
@@ -239,6 +240,8 @@ export async function handlePluginViewRequest(
         return openWorkspaceFile(request)
       case 'open-commit-diff':
         return openWorkspaceCommitDiff(request)
+      case 'open-commit-changes':
+        return await openWorkspaceCommitChanges(request)
       case 'run-action':
         return runBuiltInAction(request)
       case 'open-folder-workspace':
