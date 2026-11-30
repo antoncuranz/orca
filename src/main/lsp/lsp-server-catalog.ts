@@ -1,4 +1,5 @@
 import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
+import type { JavaLanguageServer } from '../../shared/lsp-types'
 
 export type LspServerDescriptor = {
   serverId: string
@@ -11,6 +12,22 @@ type LspServerCatalogEntry = {
   languages: readonly string[]
   /** Tried in order; the first command found on PATH wins. */
   candidates: readonly LspServerDescriptor[]
+}
+
+const JAVA_SERVER_DESCRIPTORS: Record<JavaLanguageServer, LspServerDescriptor> = {
+  jdtls: { serverId: 'jdtls', command: 'jdtls', args: [], initializeTimeoutMs: 60_000 },
+  lathe: {
+    serverId: 'lathe',
+    command: process.platform === 'win32' ? 'lathe-launcher.cmd' : 'lathe-launcher.sh',
+    args: [],
+    initializeTimeoutMs: 60_000
+  },
+  'metals-v2': {
+    serverId: 'metals-v2',
+    command: 'metals-v2',
+    args: [],
+    initializeTimeoutMs: 60_000
+  }
 }
 
 /** Servers Orca knows how to drive. Nothing is bundled: a server is used only
@@ -37,10 +54,6 @@ export const LSP_SERVER_CATALOG: readonly LspServerCatalogEntry[] = [
   {
     languages: ['rust'],
     candidates: [{ serverId: 'rust-analyzer', command: 'rust-analyzer', args: [] }]
-  },
-  {
-    languages: ['java'],
-    candidates: [{ serverId: 'jdtls', command: 'jdtls', args: [], initializeTimeoutMs: 60_000 }]
   }
 ]
 
@@ -51,13 +64,14 @@ const resolveInstalledCommand = (command: string): Promise<string | null> =>
 
 export async function resolveLspServerForLanguage(
   languageId: string,
-  resolveCommand = resolveInstalledCommand
+  resolveCommand = resolveInstalledCommand,
+  javaLanguageServer: JavaLanguageServer = 'jdtls'
 ): Promise<LspServerDescriptor | null> {
-  const entry = LSP_SERVER_CATALOG.find((candidate) => candidate.languages.includes(languageId))
-  if (!entry) {
-    return null
-  }
-  for (const descriptor of entry.candidates) {
+  const candidates =
+    languageId === 'java'
+      ? [JAVA_SERVER_DESCRIPTORS[javaLanguageServer]]
+      : LSP_SERVER_CATALOG.find((entry) => entry.languages.includes(languageId))?.candidates
+  for (const descriptor of candidates ?? []) {
     let resolved = commands.get(descriptor.command)
     if (!resolved) {
       resolved = resolveCommand(descriptor.command).catch(() => null)
