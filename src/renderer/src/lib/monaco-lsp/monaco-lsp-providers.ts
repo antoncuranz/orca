@@ -1,6 +1,5 @@
 import type * as MonacoNamespace from 'monaco-editor'
 import type { IDisposable, IPosition, IRange, editor } from 'monaco-editor'
-import { relativePathInsideRoot } from '../../../../shared/file-access/cross-platform-path'
 import { detectLanguage } from '../../../../shared/editor-language/editor-language-detect'
 import { useAppStore } from '@/store'
 import {
@@ -15,9 +14,11 @@ import {
 import {
   flushPendingLspChange,
   getLspEntriesForSessionDocument,
-  getLspEntryForModelUri
+  getLspEntryForModelUri,
+  resolveLspWorkspaceFile
 } from './monaco-lsp-documents'
 import type { LspDocumentEntry } from './monaco-lsp-documents'
+import { installLspReferencePreviewResolver } from './monaco-lsp-reference-preview'
 
 type MonacoApi = typeof MonacoNamespace
 
@@ -84,14 +85,14 @@ function openDefinitionTarget(
 ): boolean {
   const sourceModelUri = source.getModel()?.uri.toString()
   const entry = sourceModelUri ? getLspEntryForModelUri(sourceModelUri) : null
-  const absolutePath = fileUriToPath(resource.toString())
-  if (!entry || !absolutePath) {
+  if (!entry) {
     return false
   }
-  const relativePath = relativePathInsideRoot(entry.rootPath, absolutePath)
-  if (relativePath === null || relativePath === '') {
+  const file = resolveLspWorkspaceFile(entry, resource.toString())
+  if (!file) {
     return false
   }
+  const { absolutePath, relativePath } = file
   const line =
     'startLineNumber' in selectionOrPosition
       ? selectionOrPosition.startLineNumber
@@ -120,6 +121,7 @@ function openDefinitionTarget(
 }
 
 function ensureGlobalLspWiring(monaco: MonacoApi): void {
+  installLspReferencePreviewResolver(monaco)
   disposables.push(
     monaco.editor.registerEditorOpener({
       openCodeEditor: (source, resource, selectionOrPosition) =>

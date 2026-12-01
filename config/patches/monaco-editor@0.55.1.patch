@@ -18,3 +18,167 @@ index cbe9bb8e8bb97ca69e1026d2335857ec7ae32a16..86c4f393b76a4d433be297833188058c
          this._domNode.className = 'gutter monaco-editor';
          const scrollDecoration = this._domNode.appendChild(h('div.scroll-decoration', { role: 'presentation', ariaHidden: 'true', style: { width: '100%' } })
              .root);
+diff --git a/esm/vs/editor/contrib/gotoSymbol/browser/peek/referencesWidget.js b/esm/vs/editor/contrib/gotoSymbol/browser/peek/referencesWidget.js
+--- a/esm/vs/editor/contrib/gotoSymbol/browser/peek/referencesWidget.js
++++ b/esm/vs/editor/contrib/gotoSymbol/browser/peek/referencesWidget.js
+@@ -42,9 +42,10 @@
+         stickiness: 1 /* TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges */,
+         className: 'reference-decoration'
+     }); }
+-    constructor(_editor, _model) {
++    constructor(_editor, _model, _getPreviewResource) {
+         this._editor = _editor;
+         this._model = _model;
++        this._getPreviewResource = _getPreviewResource;
+         this._decorations = new Map();
+         this._decorationIgnoreSet = new Set();
+         this._callOnDispose = new DisposableStore();
+@@ -63,14 +64,15 @@
+         if (!model) {
+             return;
+         }
++        const resource = (this._getPreviewResource() ?? model.uri).toString();
+         for (const ref of this._model.references) {
+-            if (ref.uri.toString() === model.uri.toString()) {
+-                this._addDecorations(ref.parent);
++            if (ref.uri.toString() === resource) {
++                this._addDecorations(ref.parent, resource);
+                 return;
+             }
+         }
+     }
+-    _addDecorations(reference) {
++    _addDecorations(reference, resource) {
+         if (!this._editor.hasModel()) {
+             return;
+         }
+@@ -82,7 +84,7 @@
+             if (this._decorationIgnoreSet.has(oneReference.id)) {
+                 continue;
+             }
+-            if (oneReference.uri.toString() !== this._editor.getModel().uri.toString()) {
++            if (oneReference.uri.toString() !== resource) {
+                 continue;
+             }
+             newDecorations.push({
+@@ -162,6 +164,11 @@
+             heightInLines: heightInLines || 18
+         };
+     }
++}
++// Orca patch: let the workspace supply models for unopened reference targets.
++let createReferencePreviewResolver;
++export function setReferencePreviewResolver(factory) {
++    createReferencePreviewResolver = factory;
+ }
+ class ReferencesTree extends WorkbenchAsyncDataTree {
+ }
+@@ -214,13 +221,22 @@
+         super(editor, { showFrame: false, showArrow: true, isResizeable: true, isAccessible: true, supportOnTitleClick: true }, _instantiationService);
+         this._defaultTreeKeyboardSupport = _defaultTreeKeyboardSupport;
+         this.layoutData = layoutData;
+-        this._textModelResolverService = _textModelResolverService;
+         this._instantiationService = _instantiationService;
+         this._peekViewService = _peekViewService;
+         this._uriLabel = _uriLabel;
+         this._keybindingService = _keybindingService;
+         this._disposeOnNewModel = new DisposableStore();
+         this._callOnDispose = new DisposableStore();
++        const resolver = createReferencePreviewResolver?.(editor);
++        if (resolver) {
++            this._disposables.add(resolver);
++        }
++        this._textModelResolverService = resolver ? {
++            createModelReference: async resource => {
++                const reference = await resolver.resolve(resource);
++                return reference ?? _textModelResolverService.createModelReference(resource);
++            }
++        } : _textModelResolverService;
+         this._onDidSelectReference = new Emitter();
+         this.onDidSelectReference = this._onDidSelectReference.event;
+         this._dim = new Dimension(0, 0);
+@@ -329,7 +345,7 @@
+         this._tree = this._instantiationService.createInstance(ReferencesTree, 'ReferencesWidget', this._treeContainer, new Delegate(), [
+             this._instantiationService.createInstance(FileReferencesRenderer),
+             this._instantiationService.createInstance(OneReferenceRenderer),
+-        ], this._instantiationService.createInstance(DataSource), treeOptions);
++        ], new DataSource(this._textModelResolverService), treeOptions);
+         // split stuff
+         this._splitView.addView({
+             onDidChange: Event.None,
+@@ -392,8 +408,7 @@
+     }
+     setSelection(selection) {
+         return this._revealReference(selection, true).then(() => {
+-            if (!this._model) {
+-                // disposed
++            if (!this._model || this._revealedReference !== selection) {
+                 return;
+             }
+             // show in tree
+@@ -404,6 +419,7 @@
+     setModel(newModel) {
+         // clean up
+         this._disposeOnNewModel.clear();
++        this._revealedReference = undefined;
+         this._model = newModel;
+         if (this._model) {
+             return this._onNewModel();
+@@ -421,7 +437,7 @@
+             return Promise.resolve(undefined);
+         }
+         hide(this._messageContainer);
+-        this._decorationsManager = new DecorationsManager(this._preview, this._model);
++        this._decorationsManager = new DecorationsManager(this._preview, this._model, () => this._previewResource);
+         this._disposeOnNewModel.add(this._decorationsManager);
+         // listen on model changes
+         this._disposeOnNewModel.add(this._model.onDidChangeReferenceRange(reference => this._tree.rerender(reference)));
+@@ -479,7 +495,7 @@
+         else {
+             this.setTitle(localize(1086, "References"));
+         }
+-        const promise = this._textModelResolverService.createModelReference(reference.uri);
++        const promise = this._textModelResolverService.createModelReference(reference.uri).catch(() => undefined);
+         if (this._tree.getInput() === reference.parent) {
+             this._tree.reveal(reference);
+         }
+@@ -488,28 +504,31 @@
+                 this._tree.reveal(reference.parent);
+             }
+             await this._tree.expand(reference.parent);
+-            this._tree.reveal(reference);
++            if (this._model && this._revealedReference === reference) {
++                this._tree.reveal(reference);
++            }
+         }
+         const ref = await promise;
+-        if (!this._model) {
+-            // disposed
+-            ref.dispose();
++        if (!this._model || this._revealedReference !== reference) {
++            ref?.dispose();
+             return;
+         }
+         dispose(this._previewModelReference);
+         // show in editor
+-        const model = ref.object;
++        const model = ref?.object.textEditorModel;
++        this._previewResource = model ? reference.uri : undefined;
++        this._preview.updateOptions({ readOnly: ref?.readOnly || this.editor.getRawOptions().readOnly === true });
+         if (model) {
+-            const scrollType = this._preview.getModel() === model.textEditorModel ? 0 /* ScrollType.Smooth */ : 1 /* ScrollType.Immediate */;
++            const scrollType = this._preview.getModel() === model ? 0 /* ScrollType.Smooth */ : 1 /* ScrollType.Immediate */;
+             const sel = Range.lift(reference.range).collapseToStart();
+             this._previewModelReference = ref;
+-            this._preview.setModel(model.textEditorModel);
++            this._preview.setModel(model);
+             this._preview.setSelection(sel);
+             this._preview.revealRangeInCenter(sel, scrollType);
+         }
+         else {
+             this._preview.setModel(this._previewNotAvailableMessage);
+-            ref.dispose();
++            ref?.dispose();
+         }
+     }
+ };
