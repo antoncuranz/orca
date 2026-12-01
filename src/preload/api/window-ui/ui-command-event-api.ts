@@ -94,7 +94,7 @@ export type UiCommandEventApi = {
   patchActivityMarks?: (patch: ActivityMarkPatch, live?: readonly string[]) => Promise<void>
   recordFeatureInteraction: (id: FeatureInteractionId) => Promise<PersistedUIState>
   onStateChanged: (callback: (ui: PersistedUIState) => void) => () => void
-  onOpenSettings: (callback: () => void) => () => void
+  onOpenSettings: (callback: (target?: 'updates') => void) => () => void
   consumePendingOpenSettings: () => Promise<boolean>
   /** Main confirmed Quit Completely; consume the request before acting. */
   onQuitAndStopAllSessions: (callback: () => void) => () => void

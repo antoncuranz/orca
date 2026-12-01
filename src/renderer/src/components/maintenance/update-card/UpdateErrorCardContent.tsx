@@ -90,16 +90,17 @@ export function UpdateErrorCardContent({
   tertiaryAction,
   footnote,
   onClose
-}: UpdateErrorCardModel & { onClose: () => void }) {
+}: UpdateErrorCardModel & { onClose?: () => void }) {
   const t = useTranslate()
   // Lead with the summary; raw diagnostics stay collapsed.
   const [showDetails, setShowDetails] = useState(false)
   const detailId = useId()
-  const deferButton = deferLabel ? (
-    <Button variant="outline" size="sm" onClick={onClose} className="flex-1">
-      {deferLabel}
-    </Button>
-  ) : null
+  const deferButton =
+    deferLabel && onClose ? (
+      <Button variant="outline" size="sm" onClick={onClose} className="flex-1">
+        {deferLabel}
+      </Button>
+    ) : null
   const isCompatibility = variant === 'http1Compatibility'
   const isSecurity = variant === 'security'
   const Icon = isCompatibility
@@ -125,19 +126,21 @@ export function UpdateErrorCardContent({
           <h3 className="text-sm font-semibold">{title}</h3>
           <p className="text-sm leading-relaxed text-muted-foreground">{summary}</p>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0 min-w-[44px] min-h-[44px] -m-2"
-          onClick={onClose}
-          aria-label={
-            closeKind === 'dismiss'
-              ? t('auto.components.UpdateCard.a726967bd3', 'Dismiss')
-              : t('auto.components.UpdateCard.8acbdd3961', 'Minimize to status bar')
-          }
-        >
-          {closeKind === 'dismiss' ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
-        </Button>
+        {onClose && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0 min-w-[44px] min-h-[44px] -m-2"
+            onClick={onClose}
+            aria-label={
+              closeKind === 'dismiss'
+                ? t('auto.components.UpdateCard.a726967bd3', 'Dismiss')
+                : t('auto.components.UpdateCard.8acbdd3961', 'Minimize to status bar')
+            }
+          >
+            {closeKind === 'dismiss' ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
+          </Button>
+        )}
       </div>
 
       {explainer ? (

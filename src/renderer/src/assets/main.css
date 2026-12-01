@@ -4491,6 +4491,10 @@ details[open]::details-content {
   font-weight: var(--font-weight-medium);
 }
 
+.monaco-editor .reference-zone-widget.peekview-widget > .head .peekview-actions {
+  padding-right: calc(var(--spacing) * 2);
+}
+
 .monaco-editor .reference-zone-widget .ref-tree {
   font-size: var(--text-sm);
 }

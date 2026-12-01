@@ -27735,11 +27735,6 @@
       "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Orca can use your account's higher limit.",
       "teamUpdatePolicy": "Your team manages Orca updates."
     },
-    "automatic": {
-      "downloading": "Downloading Orca {{version}}…",
-      "installing": "Installing Orca {{version}}…",
-      "restarting": "Orca will restart automatically."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} is required",
       "summary": "Orca {{version}} is required. Restart to update."

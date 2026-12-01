@@ -4,6 +4,7 @@
 export const LSP_REQUEST_METHODS = [
   'textDocument/hover',
   'textDocument/definition',
+  'textDocument/implementation',
   'textDocument/references',
   'textDocument/completion',
   'textDocument/diagnostic'

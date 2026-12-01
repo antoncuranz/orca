@@ -26544,11 +26544,6 @@
       "automaticInstallTerminalBusy": "Einige Terminals würden beim Neustart beendet. Orca versucht es bei einer späteren Update-Prüfung erneut.",
       "macStagingTimeout": "macOS bereitet das Update noch vor. Falls es dabei bleibt, beende Orca und öffne es erneut."
     },
-    "automatic": {
-      "downloading": "Orca {{version}} wird heruntergeladen…",
-      "installing": "Orca {{version}} wird installiert…",
-      "restarting": "Orca wird automatisch neu gestartet."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} ist erforderlich",
       "summary": "Orca {{version}} ist erforderlich. Zum Aktualisieren neu starten."

@@ -26609,11 +26609,6 @@
       "automaticInstallTerminalBusy": "다시 시작하면 일부 터미널이 종료됩니다. Orca가 이후 업데이트 확인에서 다시 시도합니다.",
       "macStagingTimeout": "macOS에서 아직 업데이트를 준비하고 있습니다. 이 상태가 계속되면 Orca를 종료한 뒤 다시 여세요."
     },
-    "automatic": {
-      "downloading": "Orca {{version}} 다운로드 중…",
-      "installing": "Orca {{version}} 설치 중…",
-      "restarting": "Orca가 자동으로 다시 시작됩니다."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}}이(가) 필요합니다",
       "summary": "Orca {{version}}이(가) 필요합니다. 다시 시작하여 업데이트하세요."

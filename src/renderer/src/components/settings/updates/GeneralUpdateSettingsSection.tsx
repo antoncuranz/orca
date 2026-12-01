@@ -19,12 +19,22 @@ import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automa
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
+import { LinuxPackageInstallRecoveryCard } from '../../maintenance/update-card/LinuxPackageInstallRecoveryCard'
+import { RequiredUpdateRestartContent } from '../../maintenance/update-card/RequiredUpdateRestartContent'
+import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
+import { UPDATE_SETTINGS_SECTION_ID } from './open-update-settings'
 
 export function GeneralUpdateSettingsSection({
   headerAction
 }: { headerAction?: React.ReactNode } = {}): React.JSX.Element {
   const t = useTranslate()
   const updateStatus = useAppStore((s) => s.updateStatus)
+  const teamRestart = updateStatus.state === 'downloaded' ? updateStatus.teamRestart : undefined
+  const linuxRecovery =
+    updateStatus.state === 'error' && updateStatus.recovery?.kind === 'linux-package-install'
+      ? updateStatus.recovery
+      : null
   // Older hosts omit error versions; retain the target for accurate failure copy. Derived state,
   // not a ref, so the render stays pure.
   const [retainedVersion, setRetainedVersion] = useState<string | null>(null)
@@ -100,6 +110,20 @@ export function GeneralUpdateSettingsSection({
     })
   }
 
+  const handleRequiredRestart = (): void => {
+    void window.api.updater.quitAndInstall().catch((error: unknown) => {
+      toast.error(
+        t(
+          'auto.components.UpdateCard.restartToInstallFailed',
+          'Could not restart to install the update.'
+        ),
+        {
+          description: error instanceof Error ? error.message : String(error)
+        }
+      )
+    })
+  }
+
   const handleDownload = (): void => {
     void window.api.updater.download().catch((error) => {
       toast.error(
@@ -137,6 +161,7 @@ export function GeneralUpdateSettingsSection({
       }}
     >
       <SearchableSetting
+        id={UPDATE_SETTINGS_SECTION_ID}
         title={t(
           'auto.components.settings.GeneralUpdateSettingsSection.6d27bd46e3',
           'Check for updates'
@@ -155,6 +180,26 @@ export function GeneralUpdateSettingsSection({
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
         />
+        {updateStatus.state === 'downloaded' && teamRestart && !updateStatus.installing && (
+          <RequiredUpdateRestartContent
+            version={updateStatus.version}
+            restart={teamRestart}
+            requiredByOrca={updateStatus.requiredByOrca}
+            onRestart={handleRequiredRestart}
+          />
+        )}
+        {linuxRecovery && (
+          <LinuxPackageInstallRecoveryCard
+            key={`${linuxRecovery.packageType}:${linuxRecovery.version}:${linuxRecovery.reason}`}
+            recovery={linuxRecovery}
+            diagnostic={updateStatus.state === 'error' ? updaterMessageText(updateStatus) : ''}
+            releaseUrl={
+              updateStatus.source === 'local'
+                ? undefined
+                : getReleaseNotesUrlForVersion(linuxRecovery.version)
+            }
+          />
+        )}
       </SearchableSetting>
       {isWebClientLocation() ? null : <AutomaticUpdatesSetting appVersion={appVersion} />}
       {showUpdateDelay ? <UpdateDelaySetting /> : null}
