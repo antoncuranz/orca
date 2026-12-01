@@ -1,5 +1,7 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 
+export type LspTextEnd = { line: number; character: number }
+
 export type PendingRequest = {
   resolve: (result: unknown) => void
   reject: (error: Error) => void
@@ -8,7 +10,12 @@ export type PendingRequest = {
 
 // Why: documentsByUri is keyed by canonicalFileUriKey; keep the exact URI the
 // client knows so diagnostics forwarded to the renderer match its lookups.
-export type OpenDocumentState = { fileUri: string; version: number; refCount: number }
+export type OpenDocumentState = {
+  fileUri: string
+  version: number
+  refCount: number
+  textEnd: LspTextEnd | null
+}
 
 export type LspSession = {
   sessionId: string
@@ -22,6 +29,7 @@ export type LspSession = {
   // Why: pull-model servers (tsgo, TS7) advertise diagnosticProvider and never
   // push; the renderer must know which model this session speaks.
   pullDiagnostics: boolean
+  incrementalSync: boolean
   idleTimer: NodeJS.Timeout | null
   disposed: boolean
 }
