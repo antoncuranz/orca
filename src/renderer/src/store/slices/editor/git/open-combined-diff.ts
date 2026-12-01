@@ -8,7 +8,12 @@ import type { EditorSlice } from '../types/editor-slice'
 import type { OpenFile } from '../types/open-file'
 import { editorOpenOwner, qualifyEditorContentId } from './editor-open-owner'
 import { toBranchCompareSnapshot, toCommitCompareSnapshot } from './git-status-reconciliation'
-import { openWorkspaceEditorItem } from '../tabs/workspace-editor-item'
+import {
+  getReplaceablePreviewFileId,
+  openWorkspaceEditorItem,
+  removeEditorStateForReplacedPreview
+} from '../tabs/workspace-editor-item'
+import { resolveEditorPreviewIntent } from '../tabs/editor-preview-tab-setting'
 import type { GitBranchCompareSummary } from '../../../../../../shared/git/diff/git-diff-compare-types'
 
 function hasCombinableBranchCompare(
@@ -210,6 +215,7 @@ export function createOpenCombinedDiff(
     },
 
     openCommitAllDiffs: (worktreeId, worktreePath, compare, entries, subject, message, options) => {
+      const isPreview = resolveEditorPreviewIntent(get(), options?.preview)
       const contentOwner = editorOpenOwner(get(), worktreeId, options)
       const commitCompare = toCommitCompareSnapshot(compare, subject, message)
       const id = qualifyEditorContentId(
@@ -235,6 +241,7 @@ export function createOpenCombinedDiff(
                     relativePath: label,
                     commitCompare,
                     commitEntriesSnapshot: entries,
+                    isPreview: isPreview ? existing.isPreview : false,
                     conflict: undefined,
                     skippedConflicts: undefined,
                     conflictReview: undefined,
@@ -257,10 +264,24 @@ export function createOpenCombinedDiff(
           diffSource: 'combined-commit',
           commitCompare,
           commitEntriesSnapshot: entries,
+          isPreview: isPreview || undefined,
           conflict: undefined,
           skippedConflicts: undefined,
           conflictReview: undefined,
           ...contentOwner
+        }
+        if (isPreview) {
+          const replaceablePreviewId = getReplaceablePreviewFileId(s, placementId, groupId)
+          const replaceablePreview = s.openFiles.find((file) => file.id === replaceablePreviewId)
+          if (replaceablePreview) {
+            return {
+              openFiles: s.openFiles.map((file) =>
+                file.id === replaceablePreview.id ? newFile : file
+              ),
+              ...removeEditorStateForReplacedPreview(s, replaceablePreview, id),
+              ...buildEditorActiveResult(s, placementId, id)
+            }
+          }
         }
         return {
           openFiles: [...s.openFiles, newFile],
@@ -268,7 +289,16 @@ export function createOpenCombinedDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(get(), id, placementId, label, 'diff', false, groupId)
+        openWorkspaceEditorItem(
+          get(),
+          id,
+          placementId,
+          label,
+          'diff',
+          isPreview,
+          groupId,
+          options?.selection
+        )
       )
     }
   }

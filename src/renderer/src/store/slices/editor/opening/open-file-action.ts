@@ -3,7 +3,10 @@ import { openWorkspaceEditorItem } from '../tabs/workspace-editor-item'
 import { editorTabContentTypeForMode } from '../tabs/editor-tab-content-type'
 import { isLiveLinkOpenGroup as isLiveEditorOpenGroup } from '../../../../lib/links/placement/link-open-intent'
 import { EDITOR_FOCUS_REQUEST_TTL_MS } from '../types/pending-editor-reveal'
-import { takeNextEditorFocusRequestToken } from '../focus/editor-focus-reveal'
+import {
+  scheduleEditorLineReveal,
+  takeNextEditorFocusRequestToken
+} from '../focus/editor-focus-reveal'
 import { applyOpenFileToState } from './open-file-apply'
 import type { OpenFileApplyScratch } from './open-file-apply'
 import {
@@ -99,6 +102,12 @@ export function createOpenFileAction(
       settled.result = view
         ? { fileId: scratch.editorItemFileId, viewStateId: view.id, groupId: view.groupId }
         : null
+      if (view && options?.revealPosition) {
+        const { line, column } = options.revealPosition
+        scheduleEditorLineReveal(get, file.filePath, line, column, scratch.editorItemFileId, {
+          viewStateId: view.id
+        })
+      }
       onShown?.(settled.result)
     })
     // A tab main has yet to draw: the view the window proposed, shown once its frame is in.

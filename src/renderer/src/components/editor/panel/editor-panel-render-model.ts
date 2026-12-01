@@ -38,6 +38,7 @@ type EditorPanelRenderModelParams = {
   editorDrafts: StoreState['editorDrafts']
   gitStatusEntries: StoreState['gitStatusByWorktree'][string] | undefined
   gitBranchEntries: StoreState['gitBranchChangesByWorktree'][string] | undefined
+  commitSourceExists?: boolean
   markdownViewMode: StoreState['markdownViewMode']
   markdownDefaultViewMode?: MarkdownDefaultViewMode
   markdownRichModeSizeOverridden: boolean
@@ -54,6 +55,7 @@ export function getEditorPanelRenderModel({
   editorDrafts,
   gitStatusEntries,
   gitBranchEntries,
+  commitSourceExists,
   markdownViewMode,
   markdownDefaultViewMode,
   markdownRichModeSizeOverridden,
@@ -108,7 +110,8 @@ export function getEditorPanelRenderModel({
   const openFileState = getEditorHeaderOpenFileState(
     activeFile,
     matchingWorktreeEntry,
-    matchingBranchEntry
+    matchingBranchEntry,
+    commitSourceExists
   )
   const markdownViewModes = getMarkdownViewModes({
     language: viewerLanguage,

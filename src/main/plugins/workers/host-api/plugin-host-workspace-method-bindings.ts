@@ -185,6 +185,39 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
     await renderer(services).openFile(workspaceId, path)
     return { opened: true as const }
   }),
+  'editor.openCommitDiff': bind(
+    api['editor.openCommitDiff'],
+    async (
+      { workspaceId, path, oldPath, commit, base, status, subject, preview },
+      { services, scope }
+    ) => {
+      scope.assertActive()
+      await renderer(services).openCommitDiff({
+        worktreeId: workspaceId,
+        relativePath: path,
+        ...(oldPath ? { oldRelativePath: oldPath } : {}),
+        commitOid: commit,
+        baseOid: base,
+        ...(status ? { status } : {}),
+        ...(subject ? { subject } : {}),
+        preview
+      })
+      return { opened: true as const }
+    }
+  ),
+  'editor.openCommitChanges': bind(
+    api['editor.openCommitChanges'],
+    async ({ workspaceId, commit, subject, preview }, { services, scope }) => {
+      scope.assertActive()
+      await renderer(services).openCommitChanges({
+        worktreeId: workspaceId,
+        commitOid: commit,
+        subject,
+        preview
+      })
+      return { opened: true as const }
+    }
+  ),
   'commands.run': bind(api['commands.run'], async ({ action }, { pluginId, services, scope }) => {
     scope.assertActive()
     claimPluginReplacedActionRun(pluginId, action)
