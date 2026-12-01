@@ -3557,6 +3557,96 @@ html.native-shell .app-layout {
   text-underline-offset: 2px;
 }
 
+.monaco-editor .zone-widget .zone-widget-container.reference-zone-widget {
+  font-family: var(--font-sans);
+}
+
+.monaco-editor .reference-zone-widget .peekview-title .filename {
+  font-weight: var(--font-weight-medium);
+}
+
+.monaco-editor .reference-zone-widget .ref-tree {
+  font-size: var(--text-sm);
+}
+
+.monaco-editor .reference-zone-widget .ref-tree .monaco-tl-twistie.collapsible {
+  transform: none;
+  margin-inline-end: calc(var(--spacing) * 1);
+}
+
+.monaco-editor .reference-zone-widget .peekview-title .dirname,
+.monaco-editor .reference-zone-widget .ref-tree .label-description,
+.monaco-editor .reference-zone-widget .ref-tree .monaco-tl-contents > .monaco-highlighted-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+@media (forced-colors: none) {
+  .monaco-editor .zone-widget .zone-widget-container.reference-zone-widget {
+    background-color: var(--popover);
+    border-color: var(--border) !important;
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-floating);
+  }
+
+  /* Monaco applies theme colors to the header, frame and title as inline styles. */
+  .monaco-editor .reference-zone-widget > .head {
+    background-color: var(--popover) !important;
+  }
+
+  .monaco-editor .reference-zone-widget > .body {
+    border-color: var(--border) !important;
+  }
+
+  .monaco-editor .reference-zone-widget .peekview-title .filename {
+    color: var(--popover-foreground) !important;
+  }
+
+  .monaco-editor .reference-zone-widget :is(.peekview-title .dirname, .peekview-title .meta) {
+    color: var(--muted-foreground) !important;
+  }
+
+  .monaco-editor:has(.reference-zone-widget) [class*='arrow-decoration-'] {
+    border-bottom-color: var(--border);
+  }
+
+  .monaco-editor .reference-zone-widget .ref-tree {
+    --vscode-peekViewResult-background: var(--popover);
+    --vscode-peekViewResult-fileForeground: var(--popover-foreground);
+    --vscode-peekViewResult-lineForeground: var(--popover-foreground);
+    --vscode-peekViewResult-selectionBackground: color-mix(
+      in srgb,
+      var(--popover-foreground) 13%,
+      var(--popover)
+    );
+    --vscode-peekViewResult-selectionForeground: var(--popover-foreground);
+    --vscode-peekViewResult-matchHighlightBackground: color-mix(
+      in srgb,
+      var(--ring) 28%,
+      transparent
+    );
+    --vscode-list-hoverBackground: var(--accent);
+    --vscode-list-hoverForeground: var(--accent-foreground);
+    --vscode-list-activeSelectionBackground: var(--vscode-peekViewResult-selectionBackground);
+    --vscode-list-inactiveSelectionBackground: var(--vscode-peekViewResult-selectionBackground);
+    --vscode-list-activeSelectionForeground: var(--popover-foreground);
+    --vscode-list-inactiveSelectionForeground: var(--popover-foreground);
+    --vscode-list-focusOutline: color-mix(in srgb, var(--popover-foreground) 24%, transparent);
+    --vscode-list-focusAndSelectionOutline: var(--vscode-list-focusOutline);
+  }
+
+  .monaco-editor .reference-zone-widget .preview .monaco-editor {
+    --vscode-peekViewEditor-background: var(--vscode-editor-background, var(--editor-surface));
+    --vscode-peekViewEditorGutter-background: var(--vscode-peekViewEditor-background);
+    --vscode-peekViewEditor-matchHighlightBackground: color-mix(
+      in srgb,
+      var(--vscode-editor-foreground, var(--foreground)) 18%,
+      transparent
+    );
+    --vscode-peekViewEditor-matchHighlightBorder: transparent;
+  }
+}
+
 /* Monaco’s invisible scrollbar class collides with Tailwind visibility:hidden; restore visibility. */
 .monaco-editor
   .reference-zone-widget

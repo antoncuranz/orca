@@ -11,6 +11,15 @@ export const LSP_REQUEST_METHODS = [
 
 export type LspRequestMethod = (typeof LSP_REQUEST_METHODS)[number]
 
+export const JAVA_LANGUAGE_SERVERS = ['jdtls', 'lathe', 'metals-v2', 'intellij-server'] as const
+export type JavaLanguageServer = (typeof JAVA_LANGUAGE_SERVERS)[number]
+
+export type LspSettings = { javaLanguageServer?: JavaLanguageServer }
+
+export function normalizeJavaLanguageServer(value: unknown): JavaLanguageServer {
+  return JAVA_LANGUAGE_SERVERS.find((server) => server === value) ?? 'jdtls'
+}
+
 export type LspOpenDocumentArgs = {
   /** Absolute local path of the file being edited. */
   filePath: string
@@ -26,6 +35,8 @@ export type LspOpenDocumentResult = {
   sessionId: string | null
   /** Canonical file:// URI for filePath, computed by main so both sides agree. */
   fileUri: string | null
+  /** Real path used as the server's workspace root. */
+  serverRootPath?: string
   /** Which catalog server answered (e.g. 'tsgo'), for the editor status badge. */
   serverId: string | null
   /** True when the server wants pull diagnostics (textDocument/diagnostic)
