@@ -2287,7 +2287,8 @@
         "open": "Open {{file}}"
       },
       "unreadable": "Saved sign-in or key can’t be opened on this computer"
-    }
+    },
+    "managedByConfiguration": "Managed by configuration."
   },
   "menu": {
     "checkForUpdates": "Check for Updates...",
