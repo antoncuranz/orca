@@ -18,11 +18,6 @@ const ChatUiHereCornerCard = lazy(() =>
     default: module.ChatUiHereCornerCard
   }))
 )
-const UpdateCard = lazy(() =>
-  import('../../components/maintenance/update-card/UpdateCard').then((module) => ({
-    default: module.UpdateCard
-  }))
-)
 const UnexpectedSignoutCard = lazy(() =>
   import('../../components/unexpected-signout/UnexpectedSignoutCard').then((module) => ({
     default: module.UnexpectedSignoutCard
@@ -35,12 +30,10 @@ const AGENT_CLI_UPDATE_CARD_ENABLED = false
 /** The bottom-right notification stack and every card that shares it. */
 export function AppNotificationCards({
   activeView,
-  shouldMountUpdateCard,
   chatUiHereCornerCardOpen,
   onChatUiHereCornerCardClose
 }: {
   activeView: TopLevelView
-  shouldMountUpdateCard: boolean
   chatUiHereCornerCardOpen: boolean
   onChatUiHereCornerCardClose: () => void
 }): JSX.Element {
@@ -57,13 +50,6 @@ export function AppNotificationCards({
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.agent-cli-update-card" resetKey={activeView}>
             <AgentCliUpdateCard />
-          </OverlayBoundary>
-        </Suspense>
-      ) : null}
-      {shouldMountUpdateCard ? (
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.update-card" resetKey={activeView}>
-            <UpdateCard />
           </OverlayBoundary>
         </Suspense>
       ) : null}

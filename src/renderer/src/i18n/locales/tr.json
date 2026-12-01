@@ -26333,11 +26333,6 @@
       "automaticInstallTerminalBusy": "Yeniden başlatma bazı terminalleri kapatır. Orca daha sonraki bir güncelleme denetiminde yeniden dener.",
       "macStagingTimeout": "macOS hâlâ güncellemeyi hazırlıyor. Bu durum sürerse Orca’dan çıkıp uygulamayı yeniden açın."
     },
-    "automatic": {
-      "downloading": "Orca {{version}} indiriliyor…",
-      "installing": "Orca {{version}} kuruluyor…",
-      "restarting": "Orca otomatik olarak yeniden başlayacak."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} gerekli",
       "summary": "Orca {{version}} gerekli. Güncellemek için yeniden başlatın."

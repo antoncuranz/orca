@@ -23,6 +23,9 @@ import { useNow } from '@/lib/window-activity/use-now'
 import { isDelayedUpdatePending } from '../../../../../shared/updater/update-delay'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+import { LinuxPackageInstallRecoveryCard } from '../../maintenance/update-card/LinuxPackageInstallRecoveryCard'
+import { RequiredUpdateRestartContent } from '../../maintenance/update-card/RequiredUpdateRestartContent'
+import { UPDATE_SETTINGS_SECTION_ID } from './open-update-settings'
 
 export function GeneralUpdateSettingsSection({
   children
@@ -30,6 +33,11 @@ export function GeneralUpdateSettingsSection({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const updateStatus = useAppStore((s) => s.updateStatus)
+  const teamRestart = updateStatus.state === 'downloaded' ? updateStatus.teamRestart : undefined
+  const linuxRecovery =
+    updateStatus.state === 'error' && updateStatus.recovery?.kind === 'linux-package-install'
+      ? updateStatus.recovery
+      : null
   // Older hosts omit error versions; retain the target for accurate failure copy.
   const updateVersionRef = useRef<string | null>(null)
   if ('version' in updateStatus && updateStatus.version) {
@@ -99,6 +107,7 @@ export function GeneralUpdateSettingsSection({
       }}
     >
       <SearchableSetting
+        id={UPDATE_SETTINGS_SECTION_ID}
         title={t(
           'auto.components.settings.GeneralUpdateSettingsSection.6d27bd46e3',
           'Check for updates'
@@ -177,6 +186,7 @@ export function GeneralUpdateSettingsSection({
             </Button>
           ) : !showManualRestart &&
             updateStatus.state === 'downloaded' &&
+            !teamRestart &&
             !(updateStatus.automaticDownload && updateStatus.installing) ? (
             <Button
               variant="default"
@@ -292,55 +302,76 @@ export function GeneralUpdateSettingsSection({
               'Downloading version {{version}} ({{percent}}%)…',
               { version: updateStatus.version, percent: updateStatus.percent }
             )}
-          {updateStatus.state === 'downloaded' && !showManualRestart && (
-            <>
-              {updateStatus.installing
-                ? t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.versionInstalling',
-                    'Version {{version}} is being installed.',
-                    { version: updateStatus.version }
-                  )
-                : t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.versionReadyToInstall',
-                    'Version {{version}} is ready to install.',
-                    { version: updateStatus.version }
-                  )}
-              {updateStatus.source !== 'local' && (
-                <a
-                  href={
-                    updateStatus.releaseUrl ?? getReleaseNotesUrlForVersion(updateStatus.version)
-                  }
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                  className="ms-1 whitespace-nowrap underline hover:text-foreground"
-                >
-                  {t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02',
-                    'Release notes'
-                  )}
-                </a>
-              )}
-            </>
-          )}
-          {updateStatus.state === 'error' &&
+          {updateStatus.state === 'downloaded' &&
             !showManualRestart &&
-            (updateStatus.installBlock
-              ? getUpdateInstallBlockGuidance(updateStatus.installBlock, t).explainer
-              : updateStatus.recovery?.kind === 'linux-package-install'
-                ? updaterMessageText(updateStatus)
-                : updateVersionRef.current
+            (!teamRestart || updateStatus.installing) && (
+              <>
+                {updateStatus.installing
                   ? t(
-                      'auto.components.settings.GeneralUpdateSettingsSection.b9ad70c30d',
-                      'Update error. {{value0}}',
-                      { value0: updaterMessageText(updateStatus) }
+                      'auto.components.settings.GeneralUpdateSettingsSection.versionInstalling',
+                      'Version {{version}} is being installed.',
+                      { version: updateStatus.version }
                     )
                   : t(
-                      'auto.components.settings.GeneralUpdateSettingsSection.bd79d412f0',
-                      'Update check failed. {{value0}}',
-                      { value0: updaterMessageText(updateStatus) }
-                    ))}
+                      'auto.components.settings.GeneralUpdateSettingsSection.versionReadyToInstall',
+                      'Version {{version}} is ready to install.',
+                      { version: updateStatus.version }
+                    )}
+                {updateStatus.source !== 'local' && (
+                  <a
+                    href={
+                      updateStatus.releaseUrl ?? getReleaseNotesUrlForVersion(updateStatus.version)
+                    }
+                    target="_blank"
+                    onClick={openAppHttpLinkFromAnchor}
+                    rel="noopener noreferrer"
+                    className="ms-1 whitespace-nowrap underline hover:text-foreground"
+                  >
+                    {t(
+                      'auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02',
+                      'Release notes'
+                    )}
+                  </a>
+                )}
+              </>
+            )}
+          {updateStatus.state === 'error' &&
+            !showManualRestart &&
+            !linuxRecovery &&
+            (updateStatus.installBlock
+              ? getUpdateInstallBlockGuidance(updateStatus.installBlock, t).explainer
+              : updateVersionRef.current
+                ? t(
+                    'auto.components.settings.GeneralUpdateSettingsSection.b9ad70c30d',
+                    'Update error. {{value0}}',
+                    { value0: updaterMessageText(updateStatus) }
+                  )
+                : t(
+                    'auto.components.settings.GeneralUpdateSettingsSection.bd79d412f0',
+                    'Update check failed. {{value0}}',
+                    { value0: updaterMessageText(updateStatus) }
+                  ))}
         </p>
+        {updateStatus.state === 'downloaded' && teamRestart && !updateStatus.installing && (
+          <RequiredUpdateRestartContent
+            version={updateStatus.version}
+            restart={teamRestart}
+            requiredByOrca={updateStatus.requiredByOrca}
+            onRestart={handleRestartToUpdate}
+          />
+        )}
+        {updateStatus.state === 'error' && linuxRecovery && (
+          <LinuxPackageInstallRecoveryCard
+            key={`${linuxRecovery.packageType}:${linuxRecovery.version}:${linuxRecovery.reason}`}
+            recovery={linuxRecovery}
+            diagnostic={updaterMessageText(updateStatus)}
+            releaseUrl={
+              updateStatus.source === 'local'
+                ? undefined
+                : getReleaseNotesUrlForVersion(linuxRecovery.version)
+            }
+          />
+        )}
       </SearchableSetting>
       {isWebClientLocation() ? null : <AutomaticUpdatesSetting />}
       <UpdateDelaySetting />

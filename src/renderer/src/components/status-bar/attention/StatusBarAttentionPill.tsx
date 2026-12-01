@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import { openUpdateSettings } from '../../settings/updates/open-update-settings'
 import { agentCliUpdateHostTarget } from '@/store/slices/runtime-host-updates/agent-cli-updates'
 import { agentCliUpdateStartable } from '../../../../../shared/agent-launch/installation/agent-cli-update-runs'
 import { requestSkillFreshnessUpdateDialog } from '../../skills/freshness/skill-freshness-update-dialog'
@@ -355,7 +356,7 @@ export function StatusBarAttentionPillPresenter({
 function openUpdate(id: AttentionUpdateId): void {
   const state = useAppStore.getState()
   if (id === 'app') {
-    state.setUpdateCardCollapsed(false)
+    openUpdateSettings()
   } else if (id === 'servers') {
     state.setRemoteServerUpdateDialogOpen(true)
   } else {
