@@ -117,7 +117,7 @@ export function registerLspHandlers(store: Store): void {
           documents.set(key, attachments)
         }
       }
-      return opened
+      return { ...opened, serverRootPath: rootPath }
     }
   )
 

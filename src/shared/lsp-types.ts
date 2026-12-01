@@ -35,6 +35,8 @@ export type LspOpenDocumentResult = {
   sessionId: string | null
   /** Canonical file:// URI for filePath, computed by main so both sides agree. */
   fileUri: string | null
+  /** Real path used as the server's workspace root. */
+  serverRootPath?: string
   /** Which catalog server answered (e.g. 'tsgo'), for the editor status badge. */
   serverId: string | null
   /** True when the server wants pull diagnostics (textDocument/diagnostic)

@@ -1,7 +1,14 @@
 import type { IDisposable, editor } from 'monaco-editor'
+import {
+  normalizeRuntimePathForComparison,
+  relativePathInsideRoot,
+  resolveRuntimePath
+} from '../../../../shared/file-access/cross-platform-path'
+import type { LspOpenDocumentResult } from '../../../../shared/lsp-types'
 import { monaco } from '@/lib/editor/monaco/monaco-setup'
 import {
   LSP_MARKER_OWNER,
+  fileUriToPath,
   lspDiagnosticsToMonacoMarkers,
   lspPullDiagnosticsToItems
 } from './lsp-monaco-conversion'
@@ -16,6 +23,7 @@ export type LspDocumentEntry = {
   fileUri: string
   filePath: string
   rootPath: string
+  serverRootPath: string
   worktreeId: string
   serverId: string | null
   /** True when the server never pushes publishDiagnostics (tsgo/TS7 model);
@@ -115,12 +123,7 @@ export async function openLspDocumentForModel(params: {
   }
   setLspFileStatus(filePath, { state: 'starting', serverId: null })
   const openedText = model.getValue()
-  let opened: {
-    sessionId: string | null
-    fileUri: string | null
-    serverId?: string | null
-    pullDiagnostics?: boolean
-  }
+  let opened: LspOpenDocumentResult
   try {
     opened = await window.api.lsp.openDocument({
       filePath,
@@ -150,6 +153,7 @@ export async function openLspDocumentForModel(params: {
     fileUri: opened.fileUri,
     filePath,
     rootPath,
+    serverRootPath: opened.serverRootPath ?? rootPath,
     worktreeId,
     serverId: opened.serverId ?? null,
     pullDiagnostics: opened.pullDiagnostics === true,
@@ -185,6 +189,47 @@ export function flushPendingLspChange(entry: LspDocumentEntry): Promise<void> {
 
 export function getLspEntryForModelUri(modelUri: string): LspDocumentEntry | null {
   return entriesByModelUri.get(modelUri) ?? null
+}
+
+export function getLspModelForFile(
+  source: LspDocumentEntry,
+  filePath: string
+): editor.ITextModel | undefined {
+  const path = normalizeRuntimePathForComparison(filePath)
+  for (const entry of entriesByModelUri.values()) {
+    if (
+      entry.sessionId === source.sessionId &&
+      entry.worktreeId === source.worktreeId &&
+      !entry.model.isDisposed() &&
+      normalizeRuntimePathForComparison(fileUriToPath(entry.fileUri) ?? entry.filePath) === path
+    ) {
+      return entry.model
+    }
+  }
+  return undefined
+}
+
+export function resolveLspWorkspaceFile(
+  entry: LspDocumentEntry,
+  fileUri: string
+): { absolutePath: string; relativePath: string; serverPath: string } | null {
+  const serverPath = fileUriToPath(fileUri)
+  if (!serverPath) {
+    return null
+  }
+  const workspaceRelativePath = relativePathInsideRoot(entry.rootPath, serverPath)
+  const relativePath =
+    workspaceRelativePath ?? relativePathInsideRoot(entry.serverRootPath, serverPath)
+  if (!relativePath || relativePath.split('/').includes('..')) {
+    return null
+  }
+  const absolutePath = workspaceRelativePath
+    ? serverPath
+    : resolveRuntimePath(entry.rootPath, relativePath)
+  if (relativePathInsideRoot(entry.rootPath, absolutePath) !== relativePath) {
+    return null
+  }
+  return { absolutePath, relativePath, serverPath }
 }
 
 export function getLspEntriesForSessionDocument(

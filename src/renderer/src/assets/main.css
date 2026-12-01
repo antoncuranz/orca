@@ -3569,6 +3569,11 @@ html.native-shell .app-layout {
   font-size: var(--text-sm);
 }
 
+.monaco-editor .reference-zone-widget .ref-tree .monaco-tl-twistie.collapsible {
+  transform: none;
+  margin-inline-end: calc(var(--spacing) * 1);
+}
+
 .monaco-editor .reference-zone-widget .peekview-title .dirname,
 .monaco-editor .reference-zone-widget .ref-tree .label-description,
 .monaco-editor .reference-zone-widget .ref-tree .monaco-tl-contents > .monaco-highlighted-label {
