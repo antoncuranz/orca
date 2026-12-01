@@ -35,7 +35,7 @@ export function LinuxPackageInstallRecoveryCard({
   recovery: LinuxPackageInstallRecovery
   diagnostic: string
   releaseUrl?: string
-  onClose: () => void
+  onClose?: () => void
 }) {
   const t = useTranslate()
   // Translate on render so persisted-language hydration cannot leave the card frozen in English.

@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { useAppStore } from '../../store/index'
 import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
 import { openPluginInstallLink } from '../../store/plugins/navigation/plugin-preview-request'
+import { openUpdateSettings } from '../../components/settings/updates/open-update-settings'
 
 function getShortcutPlatform(): NodeJS.Platform {
   if (navigator.userAgent.includes('Mac')) {
@@ -21,8 +22,12 @@ function getShortcutPlatform(): NodeJS.Platform {
 
 export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(
-    window.api.ui.onOpenSettings(() => {
-      useAppStore.getState().openSettingsPage()
+    window.api.ui.onOpenSettings((target) => {
+      if (target === 'updates') {
+        openUpdateSettings()
+      } else {
+        useAppStore.getState().openSettingsPage()
+      }
     })
   )
 

@@ -26843,11 +26843,6 @@
       "automaticInstallTerminalBusy": "Algunos terminales se cerrarían al reiniciar. Orca lo volverá a intentar en una comprobación posterior.",
       "macStagingTimeout": "macOS sigue preparando la actualización. Si el problema continúa, cierra Orca y vuelve a abrirlo."
     },
-    "automatic": {
-      "downloading": "Descargando Orca {{version}}…",
-      "installing": "Instalando Orca {{version}}…",
-      "restarting": "Orca se reiniciará automáticamente."
-    },
     "emergencyRequired": {
       "title": "Se requiere Orca {{version}}",
       "summary": "Se requiere Orca {{version}}. Reinicia para actualizar."

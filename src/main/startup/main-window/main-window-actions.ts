@@ -213,12 +213,10 @@ export async function quitAfterRendererStoppedAllSessions(
 }
 
 export function runUserInitiatedUpdateCheck(options?: UpdateCheckOptions): void {
+  state.mainWindow?.webContents.send('ui:openSettings', 'updates')
   void ensureAutoUpdaterConfigured()
-    .then(() => loadUpdaterService())
-    .then((updaterService) => updaterService.checkForUpdatesFromMenu(options))
-    .catch((error: unknown) => {
-      console.warn('[updater] menu update check failed:', error)
-    })
+    .then(async () => (await loadUpdaterService()).checkForUpdatesFromMenu(options))
+    .catch((error: unknown) => console.warn('[updater] menu update check failed:', error))
 }
 
 export function getSystemTrayOptions(): SystemTrayOptions | null {
