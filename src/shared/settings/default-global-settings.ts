@@ -1,3 +1,4 @@
+import { DEFAULT_JAVA_LANGUAGE_SERVER } from '../lsp-types'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import type { NotificationSettings } from '../notifications/notification-settings-types'
@@ -75,7 +76,8 @@ export function buildDefaultSettings(args: {
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
     editorWordWrap: true,
-    javaLanguageServer: 'jdtls',
+    editorKeybindings: 'default',
+    javaLanguageServer: DEFAULT_JAVA_LANGUAGE_SERVER,
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,

@@ -12,13 +12,14 @@ export const LSP_REQUEST_METHODS = [
 
 export type LspRequestMethod = (typeof LSP_REQUEST_METHODS)[number]
 
-export const JAVA_LANGUAGE_SERVERS = ['jdtls', 'lathe', 'metals-v2', 'intellij-server'] as const
+export const JAVA_LANGUAGE_SERVERS = ['metals-v2', 'intellij-server'] as const
+export const DEFAULT_JAVA_LANGUAGE_SERVER = 'metals-v2'
 export type JavaLanguageServer = (typeof JAVA_LANGUAGE_SERVERS)[number]
 
 export type LspSettings = { javaLanguageServer?: JavaLanguageServer }
 
 export function normalizeJavaLanguageServer(value: unknown): JavaLanguageServer {
-  return JAVA_LANGUAGE_SERVERS.find((server) => server === value) ?? 'jdtls'
+  return JAVA_LANGUAGE_SERVERS.find((server) => server === value) ?? DEFAULT_JAVA_LANGUAGE_SERVER
 }
 
 export type LspOpenDocumentArgs = {

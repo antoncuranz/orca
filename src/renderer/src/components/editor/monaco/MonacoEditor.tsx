@@ -39,6 +39,8 @@ import {
 import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { useEditorModelRekeyCarry } from '../model-lifetime/identity/editor-model-rekey-carry'
 import { useNewModelLineEnding } from '../model-lifetime/buffer-text/editor-new-model-line-ending'
+import { useMonacoVimMode } from '../monaco-vim-mode'
+import { VimCheatsheet } from '../VimCheatsheet'
 
 type MonacoEditorProps = {
   fileId: string
@@ -50,7 +52,8 @@ type MonacoEditorProps = {
   content: string
   language: string
   onContentChange: (content: string) => void
-  onSave: (content: string) => void
+  // Returns a save-outcome promise where the handler has one; `:wq`/`:x` await it before closing.
+  onSave: (content: string) => void | Promise<boolean>
   revealLine?: number
   revealColumn?: number
   revealMatchLength?: number
@@ -92,6 +95,7 @@ export default function MonacoEditor({
 }: MonacoEditorProps): React.JSX.Element {
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
   const editorContainerRef = useRef<HTMLDivElement | null>(null)
+  const vimStatusBarRef = useRef<HTMLDivElement | null>(null)
   const [mountedEditor, setMountedEditor] = useState<editor.IStandaloneCodeEditor | null>(null)
   const [autoHeightContentHeight, setAutoHeightContentHeight] = useState<number | null>(null)
   const language = usePluginSyntaxLanguage(filePath, coreLanguage)
@@ -130,6 +134,10 @@ export default function MonacoEditor({
   )
   useEditorModelRekeyCarry(fileId, modelUri)
   useNewModelLineEnding(mountedEditor, modelUri, fileId, language)
+  // Why: Vim's modal editing and status bar only apply to the editable, full-height file editor —
+  // not read-only diffs or the auto-height inline editors used for previews.
+  const vimModeEnabled =
+    settings?.editorKeybindings === 'vim' && !readOnly && !passiveMirror && !autoHeight
   const estimatedAutoHeight = useMemo(() => {
     if (!autoHeight) {
       return null
@@ -215,6 +223,8 @@ export default function MonacoEditor({
     inlineEnabled: settings?.editorInlineBlame === true
   })
 
+  useMonacoVimMode(vimModeEnabled ? mountedEditor : null, vimStatusBarRef, fileId, propsRef)
+
   const decorations = useMonacoEditorDecorations({
     editorRef,
     mountedEditor,
@@ -295,74 +305,96 @@ export default function MonacoEditor({
   return (
     <div
       ref={editorContainerRef}
-      className={autoHeight ? 'relative' : 'relative h-full'}
+      data-orca-file-editor
+      // Why: a flex column lets the Vim status bar occupy a real row below the editor instead of
+      // overlaying it. autoHeight editors are content-sized (and never show the bar), so they keep
+      // the plain block layout.
+      className={autoHeight ? 'relative' : 'flex h-full flex-col'}
       style={renderedEditorHeight === null ? undefined : { height: renderedEditorHeight }}
     >
-      <MonacoMarkdownAnnotationOverlay
-        shouldShowMarkdownAnnotations={annotations.shouldShowMarkdownAnnotations}
-        commentPopover={annotations.commentPopover}
-        setCommentPopover={annotations.setCommentPopover}
-        selectionAnnotationTarget={annotations.selectionAnnotationTarget}
-        setSelectionAnnotationTarget={annotations.setSelectionAnnotationTarget}
-        onSubmitMarkdownComment={annotations.handleSubmitMarkdownComment}
-      />
-      <Editor
-        key={modelUri}
-        height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
-        language={language}
-        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
-        defaultValue={content}
-        theme={monacoTheme}
-        onMount={handleMount}
-        options={{
-          dropIntoEditor: { enabled: false },
-          // This global option also affects diff and Peek; it is defense in depth, not protection from Monarch embedding recursion below the cap.
-          maxTokenizationLineLength: MAX_TOKENIZATION_LINE_LENGTH,
-          // Monaco 0.55 forcibly disables diff sub-editor minimaps; only file editors honor this setting.
-          minimap: { enabled: resolveFileEditorMinimapEnabled(settings) },
-          scrollBeyondLastLine: false,
-          ...PLUGIN_SYNTAX_EDITOR_OPTIONS,
-          ...buildFileEditorWordWrapOptions(editorWordWrap),
-          ...typographyOptions,
-          lineNumbers: 'on',
-          renderLineHighlight: 'line',
-          automaticLayout: true,
-          unicodeHighlight: buildEditorUnicodeHighlightOptions(language),
-          tabSize: 2,
-          readOnly,
-          scrollbar: autoHeight
-            ? {
-                vertical: autoHeightUsesInternalScroll ? 'auto' : 'hidden',
-                handleMouseWheel: autoHeightUsesInternalScroll
-              }
-            : undefined,
-          smoothScrolling: true,
-          cursorSmoothCaretAnimation: 'off',
-          padding: { top: 0 },
-          find: monacoFindOptions,
-          // Monaco owns rendered lines, so its selection clipboard must enforce the app opt-out independently of the global DOM hook.
-          selectionClipboard: settings?.primarySelectionMiddleClickPaste ?? isLinuxUserAgent()
-        }}
-        // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
-        path={modelUri}
-        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
-        saveViewState={false}
-        keepCurrentModel
-      />
+      <div className={autoHeight ? 'relative' : 'relative min-h-0 flex-1'}>
+        <MonacoMarkdownAnnotationOverlay
+          shouldShowMarkdownAnnotations={annotations.shouldShowMarkdownAnnotations}
+          commentPopover={annotations.commentPopover}
+          setCommentPopover={annotations.setCommentPopover}
+          selectionAnnotationTarget={annotations.selectionAnnotationTarget}
+          setSelectionAnnotationTarget={annotations.setSelectionAnnotationTarget}
+          onSubmitMarkdownComment={annotations.handleSubmitMarkdownComment}
+        />
+        <Editor
+          key={modelUri}
+          height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
+          language={language}
+          // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
+          defaultValue={content}
+          theme={monacoTheme}
+          onMount={handleMount}
+          options={{
+            dropIntoEditor: { enabled: false },
+            // This global option also affects diff and Peek; it is defense in depth, not protection from Monarch embedding recursion below the cap.
+            maxTokenizationLineLength: MAX_TOKENIZATION_LINE_LENGTH,
+            // Monaco 0.55 forcibly disables diff sub-editor minimaps; only file editors honor this setting.
+            minimap: { enabled: resolveFileEditorMinimapEnabled(settings) },
+            scrollBeyondLastLine: false,
+            ...PLUGIN_SYNTAX_EDITOR_OPTIONS,
+            ...buildFileEditorWordWrapOptions(editorWordWrap),
+            ...typographyOptions,
+            lineNumbers: 'on',
+            renderLineHighlight: 'line',
+            automaticLayout: true,
+            unicodeHighlight: buildEditorUnicodeHighlightOptions(language),
+            tabSize: 2,
+            readOnly,
+            scrollbar: autoHeight
+              ? {
+                  vertical: autoHeightUsesInternalScroll ? 'auto' : 'hidden',
+                  handleMouseWheel: autoHeightUsesInternalScroll
+                }
+              : undefined,
+            smoothScrolling: true,
+            cursorSmoothCaretAnimation: 'off',
+            padding: { top: 0 },
+            find: monacoFindOptions,
+            // Monaco owns rendered lines, so its selection clipboard must enforce the app opt-out independently of the global DOM hook.
+            selectionClipboard: settings?.primarySelectionMiddleClickPaste ?? isLinuxUserAgent()
+          }}
+          // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
+          path={modelUri}
+          // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+          saveViewState={false}
+          keepCurrentModel
+        />
 
-      {toastNode}
-      <MonacoGutterContextMenu
-        open={gutterMenuOpen}
-        onOpenChange={setGutterMenuOpen}
-        onRestoreFocus={() => editorRef.current?.focus()}
-        point={gutterMenuPoint}
-        line={gutterMenuLine}
-        selection={gutterMenuSelection}
-        fileId={fileId}
-        filePath={filePath}
-        relativePath={relativePath}
-        worktreeId={worktreeId}
-      />
+        {toastNode}
+        <MonacoGutterContextMenu
+          open={gutterMenuOpen}
+          onOpenChange={setGutterMenuOpen}
+          onRestoreFocus={() => editorRef.current?.focus()}
+          point={gutterMenuPoint}
+          line={gutterMenuLine}
+          selection={gutterMenuSelection}
+          fileId={fileId}
+          filePath={filePath}
+          relativePath={relativePath}
+          worktreeId={worktreeId}
+        />
+      </div>
+
+      {vimModeEnabled ? (
+        <div
+          // Why: the monaco-vim status node must stay a dedicated element the adapter owns, so the
+          // cheatsheet hint lives as a sibling in this row rather than inside the node React and
+          // monaco-vim would otherwise both mutate.
+          className="flex h-6 shrink-0 items-center gap-2 border-t border-border bg-editor-surface px-2"
+        >
+          <div
+            ref={vimStatusBarRef}
+            data-orca-vim-statusbar
+            className="min-w-0 flex-1 overflow-hidden font-mono text-xs text-muted-foreground"
+          />
+          <VimCheatsheet />
+        </div>
+      ) : null}
     </div>
   )
 }
