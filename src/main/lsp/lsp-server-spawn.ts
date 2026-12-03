@@ -13,14 +13,23 @@ export function createLspServerSpawner(dataDirectory: string): SpawnLspServer {
   return (descriptor, rootPath) => {
     let args = descriptor.args
     const { serverId } = descriptor
-    if (serverId === 'intellij-server') {
-      // IntelliJ locks its on-disk state per workspace.
+    if (serverId === 'jdtls' || serverId === 'intellij-server') {
+      // Both servers lock their on-disk state. Keep Orca's workspace copies independent.
       const workspaceData = join(
         dataDirectory,
         serverId,
         createHash('sha256').update(rootPath).digest('hex')
       )
-      args = [...args, '--system-path', workspaceData]
+      args =
+        serverId === 'jdtls'
+          ? [
+              ...args,
+              '-data',
+              join(workspaceData, 'workspace'),
+              '-configuration',
+              join(workspaceData, 'configuration')
+            ]
+          : [...args, '--system-path', workspaceData]
     }
     const child = spawnProcess({
       program: descriptor.command,

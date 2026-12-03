@@ -1,5 +1,5 @@
 import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
-import { DEFAULT_JAVA_LANGUAGE_SERVER, type JavaLanguageServer } from '../../shared/lsp-types'
+import type { JavaLanguageServer } from '../../shared/lsp-types'
 
 export type LspServerDescriptor = {
   serverId: string
@@ -15,6 +15,13 @@ type LspServerCatalogEntry = {
 }
 
 const JAVA_SERVER_DESCRIPTORS: Record<JavaLanguageServer, LspServerDescriptor> = {
+  jdtls: { serverId: 'jdtls', command: 'jdtls', args: [], initializeTimeoutMs: 60_000 },
+  lathe: {
+    serverId: 'lathe',
+    command: process.platform === 'win32' ? 'lathe-launcher.cmd' : 'lathe-launcher.sh',
+    args: [],
+    initializeTimeoutMs: 60_000
+  },
   'metals-v2': {
     serverId: 'metals-v2',
     command: 'metals-v2',
@@ -64,7 +71,7 @@ const resolveInstalledCommand = (command: string): Promise<string | null> =>
 export async function resolveLspServerForLanguage(
   languageId: string,
   resolveCommand = resolveInstalledCommand,
-  javaLanguageServer: JavaLanguageServer = DEFAULT_JAVA_LANGUAGE_SERVER
+  javaLanguageServer: JavaLanguageServer = 'jdtls'
 ): Promise<LspServerDescriptor | null> {
   const candidates =
     languageId === 'java'

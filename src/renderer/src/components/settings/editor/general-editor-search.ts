@@ -6,7 +6,6 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getVisibleEditorTypographySearchDescriptors } from './editor-typography-search'
 import { getFormatOnSaveSearchEntry } from './EditorFormatOnSaveSetting'
 import { getInsertFinalNewlineSearchEntry } from './EditorInsertFinalNewlineSetting'
-import { getEditorKeybindingsSearchEntry } from './EditorKeybindingsSetting'
 import { getEndOfLineSearchEntry } from './EditorEndOfLineSetting'
 import { getJavaLanguageServerSearchEntry } from './JavaLanguageServerSetting'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -52,7 +51,6 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
     ]
   }),
   ...getVisibleEditorTypographySearchDescriptors(),
-  generalSetting(GENERAL_SETTING_ANCHORS.editorKeybindings, getEditorKeybindingsSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.editorWrap, {
     title: translate('auto.components.settings.general.search.e2947b3723', 'Editor word wrap'),
     description: translate(

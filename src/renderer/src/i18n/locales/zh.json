@@ -14381,13 +14381,6 @@
           "cancel": "取消",
           "confirm": "移除",
           "unknownHost": "未知主机"
-        },
-        "EditorKeybindingsSetting": {
-          "keywords": "vim 按键绑定 键位映射 模态编辑 移动",
-          "78648745bc": "编辑器按键绑定",
-          "1b23c01cc6": "默认",
-          "77674e2d1e": "Vim",
-          "a30ca600ee": "在代码编辑器中使用 Vim 模式按键绑定，而非标准编辑方式。"
         }
       },
       "right": {
