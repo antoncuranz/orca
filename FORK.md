@@ -27,6 +27,10 @@ The fork commits, oldest first:
 4. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
    The script removes this commit before the rebase and makes it again after the rebase.
    Do not resolve conflicts in generated files by hand.
+5. `feat(editor): backport Vim keybindings and update language servers` brings in
+   [upstream PR #9755](https://github.com/stablyai/orca/pull/9755), recognizes Python stubs and
+   Windows Python scripts, and limits Java servers to Metals v2 and IntelliJ IDEA. It touches editor and settings components
+   in `src/renderer`, server discovery in `src/main/lsp`, and the corresponding defaults in `src/shared`.
 
 ## Update procedure
 
@@ -101,3 +105,11 @@ Remove an attribute to reveal the saved profile value. Conflicting settings writ
 The automatic update controls indicate when they are managed; other settings may appear editable.
 Invalid JSON is ignored and reported in the main process log. Restart Orca after changing the file.
 Do not put secrets in the file. `ORCA_MANAGED_SETTINGS_FILE` can override the path.
+
+## File editor
+
+- Select **Vim** under **Settings → Editor → Editor keybindings** to use modal editing.
+- Orca uses Pyright for `.py`, `.pyi`, and `.pyw` files in local workspaces. Install
+  `pyright-langserver` on Orca’s PATH, then restart Orca.
+- For local Java workspaces, select **Metals v2** or **IntelliJ IDEA** under **Settings → Editor → Java language server**.
+  Previous JDT LS and Lathe selections fall back to Metals v2.
