@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import {
   collectAddedLineRanges,
+  isRootCodeQualityPath,
   overlapsAddedLines
 } from '../../preflight/changed-checks/check-changed-code-quality.mjs'
 import { resolvePullRequestDiffBase } from '../../git/pr-diff-base/git-pull-request-diff-base.mjs'
@@ -161,7 +162,7 @@ export function main(
     throw new Error(`Refusing to pass an unsafe diff base to React Doctor: ${base}`)
   }
   const { comparisonBase, rangesByFile } = collectAddedLineRanges(root, base, {
-    includePath: (file) => SOURCE_FILE_PATTERN.test(file)
+    includePath: (file) => isRootCodeQualityPath(file) && SOURCE_FILE_PATTERN.test(file)
   })
   const result = run(
     'react-doctor',

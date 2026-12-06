@@ -1,0 +1,2 @@
+# Byte-hashed plugin tree: Git must not rewrite the image bytes.
+images/** -text
