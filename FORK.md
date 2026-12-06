@@ -24,7 +24,10 @@ The fork commits, oldest first:
    These commits only add new files. They do not conflict.
 3. `feat(fork): manage update settings` and `feat(fork): generalize managed settings` add
    the settings overlay and its UI. These source changes can also conflict during a rebase.
-4. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
+4. `feat(fork): keep fork builds off the upstream update feed` stops the in-app updater from
+   offering stablyai/orca releases when the running app is a `vX.Y.Z-fork.N` build (see
+   "Windows distribution" below). It edits two Orca source files and can conflict during a rebase.
+5. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
    The script removes this commit before the rebase and makes it again after the rebase.
    Do not resolve conflicts in generated files by hand.
 5. `feat(editor): backport Vim keybindings and update language servers` brings in
@@ -52,8 +55,8 @@ request with the new version and hash.
 
 ## Conflicts
 
-A conflict can occur in either source-changing fork commit. Orca changed a file that this commit also changes.
-Use these rules:
+A conflict can occur in any source-changing fork commit (the `editor.openCommitDiff`, the managed
+settings or the update-feed commit). Orca changed a file that the commit also changes. Use these rules:
 
 - Keep all of Orca's new code. Add the fork change again on top of it.
 - Keep the behavior of the fork change the same. The table below gives the purpose of each file.
@@ -76,6 +79,14 @@ Use these rules:
 | `src/main/plugins/workers/host-api/plugin-host-workspace-method-bindings.ts` | Connects the method to that request.                                     |
 | `src/renderer/src/components/plugins/view/plugin-view-host-actions.ts`       | Opens the diff tab with Orca's `openCommitDiff`.                         |
 | `src/renderer/src/components/plugins/view/plugin-view-request-handler.ts`    | Sends the request to the handler above.                                  |
+
+The `feat(fork): keep fork builds off the upstream update feed` commit conflicts only around the
+early returns it adds after the `!app.isPackaged` checks in `src/main/updater/lifecycle/updater-scheduling.ts`
+(`runBackgroundUpdateCheck`) and `src/main/updater/lifecycle/updater-menu-checks.ts`
+(`checkForUpdatesFromMenu`): keep Orca's code, then re-add each `isForkReleaseBuild(app.getVersion())`
+early return. `src/shared/updater/fork-release-build.ts` is a new file and cannot conflict. If
+Orca ever publishes its own fork-feed support, stop and report; the fork commit may no longer be
+necessary.
 
 After you resolve a conflict, run `git add <files>` and `git cherry-pick --continue`.
 To cancel, run `git cherry-pick --abort` and `git reset --hard fork-backup/vX.Y.Z`.

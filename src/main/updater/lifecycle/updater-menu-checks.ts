@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
 import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+import { isForkReleaseBuild } from '../../../shared/updater/fork-release-build'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { managesUpdates } from '../releases/updater-release-policy'
 import { UpdaterScheduling } from './updater-scheduling'
@@ -20,6 +21,11 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       return
     }
     if (!app.isPackaged) {
+      this.sendStatus({ state: 'not-available', userInitiated: true })
+      return
+    }
+    // Fork builds update through fork/install-windows.ps1; the upstream release feed must never replace one.
+    if (isForkReleaseBuild(app.getVersion())) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }
