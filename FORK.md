@@ -2,9 +2,10 @@
 
 This repository is a fork of [stablyai/orca](https://github.com/stablyai/orca). The `fork` branch
 holds the latest Orca release plus a small stack of fork commits. A tag `vX.Y.Z-fork.N` starts
-`.github/workflows/fork-release.yml`. That workflow builds an Apple Silicon app and publishes it as
-a GitHub release. The nix package in [antoncuranz/nix-config](https://github.com/antoncuranz/nix-config)
-downloads that release.
+`.github/workflows/fork-release.yml`. That workflow builds an Apple Silicon app and a portable
+Windows x64 app and publishes both as one GitHub release. The nix package in
+[antoncuranz/nix-config](https://github.com/antoncuranz/nix-config) downloads the macOS asset;
+Windows installs and updates through `fork/install-windows.ps1`.
 
 Do this procedure when Orca publishes a new release. The target interval is every two weeks.
 
@@ -24,10 +25,15 @@ The fork commits, oldest first:
    These commits only add new files. They do not conflict.
 3. `feat(fork): manage update settings` and `feat(fork): generalize managed settings` add
    the settings overlay and its UI. These source changes can also conflict during a rebase.
-4. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
+4. `feat(fork): keep fork builds off the upstream update feed` stops the in-app updater from
+   offering stablyai/orca releases when the running app is a `vX.Y.Z-fork.N` build (see
+   "Windows distribution" below). It edits two Orca source files and can conflict during a rebase.
+5. `ci(fork): release a portable Windows x64 build` extends the release workflow with a Windows
+   job and adds `fork/install-windows.ps1`. It only adds new files. It does not conflict.
+6. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
    The script removes this commit before the rebase and makes it again after the rebase.
    Do not resolve conflicts in generated files by hand.
-5. `feat(editor): backport Vim keybindings and update language servers` brings in
+7. `feat(editor): backport Vim keybindings and update language servers` brings in
    [upstream PR #9755](https://github.com/stablyai/orca/pull/9755), recognizes Python stubs and
    Windows Python scripts, and limits Java servers to Metals v2 and IntelliJ IDEA. It touches editor and settings components
    in `src/renderer`, server discovery in `src/main/lsp`, and the corresponding defaults in `src/shared`.
@@ -44,16 +50,19 @@ and the GitHub CLI (`gh`) must be available.
    `fork/rebase-onto-release.sh --finish`.
 4. Read the output of the script. The last part shows two commands. Run them to push the branch and the tag.
 5. Make sure that the "Fork Release" workflow run for the tag succeeds:
-   `gh run list --workflow fork-release.yml --limit 1`.
-6. Make sure that the GitHub release for the tag has the asset `orca-macos-arm64.zip`.
+   `gh run list --workflow fork-release.yml --limit 1`. The release is published only when the
+   macOS and the Windows job both succeed. If only the Windows job failed, rerun it instead of
+   re-tagging: `gh run rerun <run-id> --failed`.
+6. Make sure that the GitHub release for the tag has the assets `orca-macos-arm64.zip`,
+   `orca-windows-x64.zip` and `orca-windows-x64.zip.sha256`.
 
 The nix-config repository finds the new release by itself. Its daily update workflow opens a pull
 request with the new version and hash.
 
 ## Conflicts
 
-A conflict can occur in either source-changing fork commit. Orca changed a file that this commit also changes.
-Use these rules:
+A conflict can occur in any source-changing fork commit (the `editor.openCommitDiff`, the managed
+settings or the update-feed commit). Orca changed a file that the commit also changes. Use these rules:
 
 - Keep all of Orca's new code. Add the fork change again on top of it.
 - Keep the behavior of the fork change the same. The table below gives the purpose of each file.
@@ -77,6 +86,14 @@ Use these rules:
 | `src/renderer/src/components/plugins/view/plugin-view-host-actions.ts`       | Opens the diff tab with Orca's `openCommitDiff`.                         |
 | `src/renderer/src/components/plugins/view/plugin-view-request-handler.ts`    | Sends the request to the handler above.                                  |
 
+The `feat(fork): keep fork builds off the upstream update feed` commit conflicts only around the
+early returns it adds after the `!app.isPackaged` checks in `src/main/updater/lifecycle/updater-scheduling.ts`
+(`runBackgroundUpdateCheck`) and `src/main/updater/lifecycle/updater-menu-checks.ts`
+(`checkForUpdatesFromMenu`): keep Orca's code, then re-add each `isForkReleaseBuild(app.getVersion())`
+early return. `src/shared/updater/fork-release-build.ts` is a new file and cannot conflict. If
+Orca ever publishes its own fork-feed support, stop and report; the fork commit may no longer be
+necessary.
+
 After you resolve a conflict, run `git add <files>` and `git cherry-pick --continue`.
 To cancel, run `git cherry-pick --abort` and `git reset --hard fork-backup/vX.Y.Z`.
 The branch `fork-backup/vX.Y.Z` keeps the old state.
@@ -95,6 +112,78 @@ Then run `fork/rebase-onto-release.sh --finish` again.
 3. Add the commit and its files to the lists in this file.
 
 Keep fork changes small. Prefer new files to edits of Orca files. Each edit of an Orca file can cause a conflict on a later rebase.
+
+## Windows distribution
+
+### Release architecture
+
+The release workflow builds the two platforms in parallel and one `release` job publishes every
+asset after both succeed, so a failed platform never produces a release with missing assets:
+
+| Job             | Runner         | Output                                                  |
+| --------------- | -------------- | ------------------------------------------------------- |
+| `build-macos`   | `macos-15`     | `orca-macos-arm64.zip` (ad-hoc signed, unpacked `.app`) |
+| `build-windows` | `windows-2022` | `orca-windows-x64.zip` + `orca-windows-x64.zip.sha256`  |
+
+The Windows job mirrors the macOS job (same install, build and versioning) and packages with
+`electron-builder --win dir --x64 --publish never`, then zips the unpacked app directory with the
+application files at the archive root and writes a `sha256sum`-style checksum file. The build is
+unsigned; the fork has no Windows code-signing certificate. The Windows job also builds the
+native CLI launcher and agent hook (`pnpm build:release` covers them via `build:native`).
+
+### Install
+
+On the Windows PC (no administrator rights, no Node.js, no build tools; PowerShell 5.1 or newer):
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/antoncuranz/orca/fork/fork/install-windows.ps1 -OutFile install-windows.ps1
+powershell -ExecutionPolicy Bypass -File install-windows.ps1
+```
+
+The script installs into `%LOCALAPPDATA%\Programs\Orca-Fork`, verifies the release checksum,
+creates a Start Menu shortcut ("Orca-Fork"; add `-DesktopShortcut` for a desktop one) and leaves
+the previous version at `%LOCALAPPDATA%\Programs\Orca-Fork.rollback`.
+
+### Update and rollback
+
+Run the same script again: it finds the latest `vX.Y.Z-fork.N` release that carries
+`orca-windows-x64.zip`, skips the download when that version is already installed, asks you to
+close a running Orca, and swaps the directory while keeping the old one as the rollback.
+
+- Pin a version: `powershell -ExecutionPolicy Bypass -File install-windows.ps1 -Version 1.4.281-fork.4`
+- Restore the previous version: `powershell -ExecutionPolicy Bypass -File install-windows.ps1 -Rollback`
+- Install elsewhere: `-InstallDir D:\Tools\Orca-Fork`
+
+A failed download, checksum mismatch or interrupted swap leaves the installed app untouched; the
+script restores the previous installation if the swap itself fails.
+
+### Installation and application data locations
+
+| Path                                               | Content                                      |
+| -------------------------------------------------- | -------------------------------------------- |
+| `%LOCALAPPDATA%\Programs\Orca-Fork`                | Application binaries (replaced on update)    |
+| `%LOCALAPPDATA%\Programs\Orca-Fork.rollback`       | Previous version (one level, for rollback)   |
+| `%APPDATA%\Orca`                                   | Settings, profiles, session data (untouched) |
+| `%USERPROFILE%\.config\orca\managed-settings.json` | Managed settings override (untouched)        |
+
+Updates never read or write the application-data paths.
+
+### Updater isolation
+
+Fork builds never consult stablyai/orca's update feed: `feat(fork): keep fork builds off the
+upstream update feed` makes every in-app update check (automatic and "Check for Updates...")
+report "no update" when the running version is `X.Y.Z-fork.N`. Updates come from the install
+script instead. This protects macOS and Windows fork builds alike. Orca's release picker
+("Switch to a specific release") can still install an upstream build when used deliberately.
+
+### Corporate application control
+
+The Windows build is unsigned. SmartScreen shows an "unknown publisher" warning on first run
+("More info" → "Run anyway"), and AppLocker/WDAC policies that require signed executables will
+block it — the fork cannot work around such policies, since code signing needs a certificate the
+fork does not have. The installer itself needs no elevation and writes only per-user paths, but
+downloading via PowerShell may be restricted by policy; in that case download
+`orca-windows-x64.zip` manually and extract it into `%LOCALAPPDATA%\Programs\Orca-Fork`.
 
 ## Managed settings
 
