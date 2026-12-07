@@ -14380,6 +14380,13 @@
         },
         "DeepSeekAccountsSection": {
           "usingEnvOnHostHelp": "Orca は {{host}} の環境変数 DEEPSEEK_API_KEY を読み取ります。下でキーを保存すると、そのキーが代わりに使われます。"
+        },
+        "EditorKeybindingsSetting": {
+          "keywords": "vim キーバインド キーマップ モード モーション",
+          "78648745bc": "エディターのキーバインド",
+          "1b23c01cc6": "デフォルト",
+          "77674e2d1e": "Vim",
+          "a30ca600ee": "標準の編集の代わりに、コードエディターで Vim のモーダルキーバインドを使用します。"
         }
       },
       "right": {

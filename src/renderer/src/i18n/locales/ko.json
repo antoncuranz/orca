@@ -14502,6 +14502,13 @@
         },
         "DeepSeekAccountsSection": {
           "usingEnvOnHostHelp": "Orca는 {{host}}의 환경 변수 DEEPSEEK_API_KEY를 읽습니다. 아래에서 키를 저장하면 해당 키를 대신 사용합니다."
+        },
+        "EditorKeybindingsSetting": {
+          "keywords": "vim 키 바인딩 키맵 모달 모션",
+          "78648745bc": "편집기 키 바인딩",
+          "1b23c01cc6": "기본값",
+          "77674e2d1e": "Vim",
+          "a30ca600ee": "표준 편집 대신 코드 편집기에서 Vim 모달 키 바인딩을 사용합니다."
         }
       },
       "right": {

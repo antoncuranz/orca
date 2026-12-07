@@ -1,3 +1,4 @@
+import { DEFAULT_EDITOR_SETTINGS } from './default-editor-settings'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import type { NotificationSettings } from '../notifications/notification-settings-types'
@@ -74,8 +75,7 @@ export function buildDefaultSettings(args: {
     editorInlineBlame: false,
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
-    editorWordWrap: true,
-    javaLanguageServer: 'jdtls',
+    ...DEFAULT_EDITOR_SETTINGS,
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,

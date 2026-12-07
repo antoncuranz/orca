@@ -51,6 +51,7 @@ import type { GeminiUsageSettings } from '../agent-usage/gemini-usage-settings'
 import type { UncHostGlobalSettings } from '../file-access/unc-host'
 import type { WslDriveLegacyGitSetting } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
 import type { LspSettings } from '../lsp-types'
+import type { EditorKeybindingsSettings } from '../editor/editor-keybindings'
 
 type DesktopWindowSettings = {
   managedSettings?: string[]
@@ -120,4 +121,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
     skipClaudeRateLimitResetConfirm: boolean
-  } & LspSettings
+  } & LspSettings &
+  EditorKeybindingsSettings
