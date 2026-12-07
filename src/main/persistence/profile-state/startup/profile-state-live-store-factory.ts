@@ -1,5 +1,6 @@
 import type { OnboardingAgentSurfaceCohort } from '../../../../shared/telemetry/telemetry-settings-types'
 import { Store } from '../../loading-store/store'
+import { readManagedSettings } from '../../loading-store/profile-preferences/managed-settings'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { ensureProfileStatePreMigrationBackup } from '../backup/profile-state-pre-migration-backup'
 import { runProfileStateBackupWorker } from '../backup/profile-state-backup-worker'
@@ -42,6 +43,7 @@ export async function createLiveProfileStateStore(
   try {
     await authority.ready
     workerReady = true
+    const managedSettings = await readManagedSettings()
     // COMPAT(layout-owner): profile copy before the layout repairs at load; remove one release after the window-owned path is deleted.
     const skipLayoutOwnerLoadRepairs =
       ORCA_LAYOUT_OWNER_IS_MAIN &&
@@ -60,6 +62,7 @@ export async function createLiveProfileStateStore(
     return {
       ...prepared,
       store: new Store({
+        managedSettings,
         dataFile: options.dataFile,
         storageAuthority: options.storageAuthority,
         initializeHomeWorkspace: options.initializeHomeWorkspace,

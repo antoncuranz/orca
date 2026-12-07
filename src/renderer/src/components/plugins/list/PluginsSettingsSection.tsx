@@ -340,6 +340,7 @@ export function PluginsSettingsSection({
       suggestionsEnabled={settings.pluginFileTypeSuggestions !== false}
       onToggleSuggestions={() => void toggleSuggestions()}
       autoUpdateEnabled={isPluginAutoUpdateOn(settings)}
+      autoUpdateManaged={settings.managedSettings?.includes('pluginUpdatePolicy') === true}
       onToggleAutoUpdate={() => void toggleAutoUpdate()}
       open={settingsMenuOpen}
       onOpenChange={setSettingsMenuOpen}

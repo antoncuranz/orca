@@ -30,6 +30,13 @@ import { persistGithubCache } from '../github-cache/github-cache-persistence'
 import type { WriteSchedulingOperations } from '../profile-writing/write-scheduling'
 import { scheduleSave } from '../profile-writing/write-scheduling'
 import { bumpLocalWorktreeScanGeneration } from '../../../workspaces/catalog/local-worktree-scan-generation'
+import {
+  applyManagedSettings,
+  filterManagedUpdates,
+  resolveManagedUpdatesForListeners,
+  restoreManagedSettings,
+  type ManagedSettings
+} from './managed-settings'
 
 type ProfilePreferencesRuntime = Pick<
   StoreRuntimeState,
@@ -57,17 +64,23 @@ const profilePreferencesContext = Symbol('ProfilePreferences')
 type ProfilePreferencesContext = {
   runtime: ProfilePreferencesRuntime
   scheduling: WriteSchedulingOperations
+  managed: Partial<ManagedSettings>
 }
 
 export class ProfilePreferences {
   readonly [profilePreferencesContext]: ProfilePreferencesContext
 
-  constructor(runtime: ProfilePreferencesRuntime, scheduling: WriteSchedulingOperations) {
-    this[profilePreferencesContext] = { runtime, scheduling }
+  constructor(
+    runtime: ProfilePreferencesRuntime,
+    scheduling: WriteSchedulingOperations,
+    managed: Partial<ManagedSettings>
+  ) {
+    this[profilePreferencesContext] = { runtime, scheduling, managed }
   }
 
   getSettings(): GlobalSettings {
-    return this[profilePreferencesContext].runtime.state.settings
+    const context = this[profilePreferencesContext]
+    return applyManagedSettings(context.runtime.state.settings, context.managed)
   }
 
   onSettingsChanged(
@@ -78,23 +91,29 @@ export class ProfilePreferences {
     ) => void
   ): () => void {
     this[profilePreferencesContext].runtime.settingsChangeListeners.add(listener)
-    return () => {
-      this[profilePreferencesContext].runtime.settingsChangeListeners.delete(listener)
-    }
+    return () => this[profilePreferencesContext].runtime.settingsChangeListeners.delete(listener)
   }
 
   onUIChanged(listener: (ui: PersistedState['ui']) => void): () => void {
     this[profilePreferencesContext].runtime.uiChangeListeners.add(listener)
-    return () => {
-      this[profilePreferencesContext].runtime.uiChangeListeners.delete(listener)
-    }
+    return () => this[profilePreferencesContext].runtime.uiChangeListeners.delete(listener)
   }
 
   updateSettings(
     updates: Partial<GlobalSettings>,
     options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
   ): GlobalSettings {
-    return updateSettingsOperation(getSettingsMutationOperations(this), updates, options)
+    const { managed } = this[profilePreferencesContext]
+    updateSettingsOperation(
+      getSettingsMutationOperations(this),
+      filterManagedUpdates(
+        updates,
+        managed,
+        this[profilePreferencesContext].runtime.state.settings
+      ),
+      options
+    )
+    return this.getSettings()
   }
 
   async updateSettingsAndFlush(
@@ -105,9 +124,10 @@ export class ProfilePreferences {
     let changedUpdates: Partial<GlobalSettings> = {}
     await runtime.runDurableMutation(() => {
       const previous = runtime.state.settings
-      const next = this.updateSettings(updates)
+      this.updateSettings(updates)
+      const next = runtime.state.settings
       const previousEntries = new Map(Object.entries(previous))
-      const updateKeys = new Set(Object.keys(updates))
+      const updateKeys = new Set(Object.keys(updates).filter((key) => key !== 'managedSettings'))
       changedUpdates = Object.fromEntries(
         Object.entries(next).filter(
           ([key, value]) => updateKeys.has(key) && !Object.is(previousEntries.get(key), value)
@@ -244,8 +264,11 @@ export function notifySettingsChanged(
   updates: Partial<GlobalSettings>,
   originWebContentsId?: number
 ): void {
+  const effective = owner.getSettings()
+  const managed = owner[profilePreferencesContext].managed
+  const effectiveUpdates = resolveManagedUpdatesForListeners(updates, effective, managed)
   for (const listener of owner[profilePreferencesContext].runtime.settingsChangeListeners) {
-    listener(updates, owner[profilePreferencesContext].runtime.state.settings, originWebContentsId)
+    listener(effectiveUpdates, effective, originWebContentsId)
   }
 }
 
@@ -270,6 +293,8 @@ export function getSettingsMutationOperations(
   return {
     state: owner[profilePreferencesContext].runtime.state,
     bumpLocalWorktreeScanGeneration,
+    preserveManagedSettings: (current, previous) =>
+      restoreManagedSettings(current, previous, owner[profilePreferencesContext].managed),
     removeRetainedBlob: (slot) =>
       owner[profilePreferencesContext].runtime.protectedSecrets.removeRetainedBlob(slot),
     scheduleSave: () => scheduleSave(owner[profilePreferencesContext].scheduling, ['settings']),

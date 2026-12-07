@@ -24,6 +24,12 @@ export function AutomaticUpdatesSetting({
 }: { appVersion?: string | null } = {}): React.JSX.Element {
   const t = useTranslate()
   const mode = useAppStore((state) => resolveAutomaticUpdateMode(state.settings))
+  const managed = useAppStore(
+    (state) =>
+      state.settings?.managedSettings?.some((key) =>
+        ['automaticUpdates', 'automaticUpdateMode'].includes(key)
+      ) === true
+  )
   const teamPolicy = useAppStore(
     (state) => getOrcaCloudTeamCapabilities(state.orcaProfileAuthStatus)?.teamPolicy
   )
@@ -33,6 +39,7 @@ export function AutomaticUpdatesSetting({
   const descriptionId = useId()
   const [saving, setSaving] = useState(false)
   const { title, description } = getAutomaticUpdatesSettingCopy(t)
+  const managedLabel = t('settings.managedByConfiguration', 'Managed by configuration.')
 
   const { teamDisabled, teamForced, teamMinimumRequired, effectiveMode } =
     resolveAutomaticUpdatesSettingState(mode, teamPolicy, appVersion)
@@ -55,7 +62,7 @@ export function AutomaticUpdatesSetting({
   return (
     <SearchableSetting
       title={title}
-      description={description}
+      description={managed ? `${description} ${managedLabel}` : description}
       keywords={['update', 'automatic', 'behavior', 'disable', 'off', 'manual', 'check', 'install']}
     >
       {/* What the chosen mode does is a tooltip, so the row stays one line: hovering the label or
@@ -101,7 +108,10 @@ export function AutomaticUpdatesSetting({
                       value: option,
                       label: getAutomaticUpdateModeLabel(option, t),
                       disabled:
-                        !settingsLoaded || saving || (option === 'off' && teamMinimumRequired)
+                        !settingsLoaded ||
+                        saving ||
+                        managed ||
+                        (option === 'off' && teamMinimumRequired)
                     }))}
                   />
                 </span>
