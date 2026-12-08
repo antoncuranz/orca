@@ -51,6 +51,7 @@ const EXT_TO_LANGUAGE: Record<string, string> = {
   '.svg': 'xml',
   '.py': 'python',
   '.pyi': 'python',
+  '.pyw': 'python',
   '.rs': 'rust',
   '.zig': 'zig',
   '.go': 'go',

@@ -3,7 +3,8 @@ import { Store } from '../../loading-store/store'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/layout-owner-switch'
 import { ensureProfileStatePreMigrationBackup } from '../backup/profile-state-pre-migration-backup'
 import { runProfileStateBackupWorker } from '../backup/profile-state-backup-worker'
-import { readManagedSettings } from '../../loading-store/profile-preferences/managed-settings'import {
+import { readManagedSettings } from '../../loading-store/profile-preferences/managed-settings'
+import {
   prepareProfileStateStore,
   type ProfileStateStoreFactoryOptions,
   type ProfileStateStoreFactoryResult

@@ -1,3 +1,4 @@
+import { FORK_EDITOR_DEFAULTS } from './fork-editor-defaults'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import type { NotificationSettings } from '../notifications/notification-settings-types'
@@ -74,8 +75,7 @@ export function buildDefaultSettings(args: {
     editorInlineBlame: false,
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
-    editorWordWrap: true,
-    javaLanguageServer: 'jdtls',
+    ...FORK_EDITOR_DEFAULTS,
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,

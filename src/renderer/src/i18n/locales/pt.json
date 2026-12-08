@@ -26995,11 +26995,6 @@
       "automaticInstallTerminalBusy": "Alguns terminais seriam encerrados durante a reinicialização. O Orca tentará novamente em uma verificação posterior.",
       "macStagingTimeout": "O macOS ainda está preparando a atualização. Se isso persistir, encerre e reabra o Orca."
     },
-    "automatic": {
-      "downloading": "Baixando o Orca {{version}}…",
-      "installing": "Instalando o Orca {{version}}…",
-      "restarting": "O Orca vai reiniciar automaticamente."
-    },
     "emergencyRequired": {
       "title": "O Orca {{version}} é obrigatório",
       "summary": "O Orca {{version}} é obrigatório. Reinicie para atualizar."

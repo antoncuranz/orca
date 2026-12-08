@@ -14380,6 +14380,13 @@
         },
         "DeepSeekAccountsSection": {
           "usingEnvOnHostHelp": "Orca は {{host}} の環境変数 DEEPSEEK_API_KEY を読み取ります。下でキーを保存すると、そのキーが代わりに使われます。"
+        },
+        "EditorKeybindingsSetting": {
+          "keywords": "vim キーバインド キーマップ モード モーション",
+          "78648745bc": "エディターのキーバインド",
+          "1b23c01cc6": "デフォルト",
+          "77674e2d1e": "Vim",
+          "a30ca600ee": "標準の編集の代わりに、コードエディターで Vim のモーダルキーバインドを使用します。"
         }
       },
       "right": {
@@ -26268,11 +26275,7 @@
       "automaticInstallTerminalBusy": "再起動すると一部のターミナルが終了します。Orca は次回以降のアップデート確認時に再試行します。",
       "macStagingTimeout": "macOS がアップデートを準備しています。この状態が続く場合は、Orca を終了して開き直してください。"
     },
-    "automatic": {
-      "downloading": "Orca {{version}} をダウンロード中…",
-      "installing": "Orca {{version}} をインストール中…",
-      "restarting": "Orca は自動的に再起動します。"
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "Orca {{version}} が必要です",
       "summary": "Orca {{version}} が必要です。再起動してアップデートしてください。"

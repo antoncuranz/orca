@@ -107,14 +107,10 @@ export class ProfilePreferences {
     updates: Partial<GlobalSettings>,
     options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
   ): GlobalSettings {
-    const { managed } = this[profilePreferencesContext]
+    const { managed, runtime } = this[profilePreferencesContext]
     updateSettingsOperation(
       getSettingsMutationOperations(this),
-      filterManagedUpdates(
-        updates,
-        managed,
-        this[profilePreferencesContext].runtime.state.settings
-      ),
+      filterManagedUpdates(updates, managed, runtime.state.settings),
       options
     )
     return this.getSettings()

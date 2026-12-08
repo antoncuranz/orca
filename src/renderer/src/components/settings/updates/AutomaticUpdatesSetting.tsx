@@ -27,8 +27,11 @@ export function AutomaticUpdatesSetting({
   const teamPolicy = useAppStore(
     (state) => getOrcaCloudTeamCapabilities(state.orcaProfileAuthStatus)?.teamPolicy
   )
-  const managed = useAppStore((state) =>
-    state.settings?.managedSettings?.some((key) => key === 'automaticUpdates' || key === 'automaticUpdateMode') === true
+  const managed = useAppStore(
+    (state) =>
+      state.settings?.managedSettings?.some(
+        (key) => key === 'automaticUpdates' || key === 'automaticUpdateMode'
+      ) === true
   )
   const managedLabel = t('settings.managedByConfiguration', 'Managed by configuration.')
   const settingsLoaded = useAppStore((state) => state.settings !== null)
@@ -105,7 +108,10 @@ export function AutomaticUpdatesSetting({
                       value: option,
                       label: getAutomaticUpdateModeLabel(option, t),
                       disabled:
-                        !settingsLoaded || saving || managed || (option === 'off' && teamMinimumRequired)
+                        !settingsLoaded ||
+                        saving ||
+                        managed ||
+                        (option === 'off' && teamMinimumRequired)
                     }))}
                   />
                 </span>
@@ -117,7 +123,9 @@ export function AutomaticUpdatesSetting({
           )
         }
       />
-      {managed && <span className="text-settings-detail text-muted-foreground">{managedLabel}</span>}
+      {managed && (
+        <span className="text-settings-detail text-muted-foreground">{managedLabel}</span>
+      )}
       {locked ? null : (
         <span id={descriptionId} className="sr-only">
           {modeDescription}

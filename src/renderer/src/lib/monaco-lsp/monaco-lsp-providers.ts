@@ -1,6 +1,7 @@
 import type * as MonacoNamespace from 'monaco-editor'
 import type { IDisposable, IPosition, IRange, editor } from 'monaco-editor'
 import { detectLanguage } from '../../../../shared/editor-language/editor-language-detect'
+import type { LspRequestMethod } from '../../../../shared/lsp-types'
 import { useAppStore } from '@/store'
 import {
   LSP_MARKER_OWNER,
@@ -30,11 +31,7 @@ const registeredLanguages = new Set<string>()
 async function requestForModel(
   model: editor.ITextModel,
   position: IPosition,
-  method:
-    | 'textDocument/hover'
-    | 'textDocument/definition'
-    | 'textDocument/references'
-    | 'textDocument/completion',
+  method: LspRequestMethod,
   extraParams?: Record<string, unknown>
 ): Promise<{ entry: LspDocumentEntry; result: unknown } | null> {
   const entry = getLspEntryForModelUri(model.uri.toString())
@@ -78,7 +75,7 @@ function toMonacoLocations(
   }))
 }
 
-function openDefinitionTarget(
+function openNavigationTarget(
   source: editor.ICodeEditor,
   resource: { toString: () => string },
   selectionOrPosition: IRange | IPosition
@@ -125,7 +122,7 @@ function ensureGlobalLspWiring(monaco: MonacoApi): void {
   disposables.push(
     monaco.editor.registerEditorOpener({
       openCodeEditor: (source, resource, selectionOrPosition) =>
-        selectionOrPosition ? openDefinitionTarget(source, resource, selectionOrPosition) : false
+        selectionOrPosition ? openNavigationTarget(source, resource, selectionOrPosition) : false
     })
   )
   try {
@@ -179,6 +176,12 @@ export function ensureLspSupportForLanguage(monaco: MonacoApi, languageId: strin
     monaco.languages.registerDefinitionProvider(languageId, {
       provideDefinition: async (model, position) => {
         const response = await requestForModel(model, position, 'textDocument/definition')
+        return response ? toMonacoLocations(monaco, model, response.entry, response.result) : null
+      }
+    }),
+    monaco.languages.registerImplementationProvider(languageId, {
+      provideImplementation: async (model, position) => {
+        const response = await requestForModel(model, position, 'textDocument/implementation')
         return response ? toMonacoLocations(monaco, model, response.entry, response.result) : null
       }
     }),
