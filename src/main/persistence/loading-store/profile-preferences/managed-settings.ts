@@ -60,9 +60,15 @@ function overlay(base: Record<string, unknown>, managed: ManagedSettings): Recor
   return result
 }
 
+type EffectiveSettingsEntry = {
+  snapshot: Record<string, unknown>
+  managedSnapshot: Record<string, unknown>
+  effective: GlobalSettings
+}
+
 const effectiveSettingsCache = new WeakMap<
   GlobalSettings,
-  WeakMap<ManagedSettings, GlobalSettings>
+  WeakMap<ManagedSettings, EffectiveSettingsEntry>
 >()
 
 export function applyManagedSettings(
@@ -70,8 +76,16 @@ export function applyManagedSettings(
   managed: ManagedSettings
 ): GlobalSettings {
   const cached = effectiveSettingsCache.get(settings)?.get(managed)
-  if (cached) {
-    return cached
+  const keys = Object.keys(settings)
+  if (
+    cached &&
+    keys.length === Object.keys(cached.snapshot).length &&
+    keys.every((key) => Object.is(cached.snapshot[key], Reflect.get(settings, key))) &&
+    Object.keys(managed).every((key) =>
+      isDeepStrictEqual(cached.managedSnapshot[key], Reflect.get(settings, key))
+    )
+  ) {
+    return cached.effective
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: overrides are user-provided settings values.
   const effective = {
@@ -79,8 +93,14 @@ export function applyManagedSettings(
     managedSettings: Object.keys(managed)
   } as GlobalSettings
   const entries =
-    effectiveSettingsCache.get(settings) ?? new WeakMap<ManagedSettings, GlobalSettings>()
-  entries.set(managed, effective)
+    effectiveSettingsCache.get(settings) ?? new WeakMap<ManagedSettings, EffectiveSettingsEntry>()
+  entries.set(managed, {
+    snapshot: { ...settings },
+    managedSnapshot: Object.fromEntries(
+      Object.keys(managed).map((key) => [key, structuredClone(Reflect.get(settings, key))])
+    ),
+    effective
+  })
   effectiveSettingsCache.set(settings, entries)
   return effective
 }

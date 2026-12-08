@@ -14,7 +14,7 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { StatsCollector } from '../../stats/collector'
 import { registerFilesystemHandlers } from '../filesystem/filesystem'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/execution/commit-message-agent-environment'
-import { registerLspHandlers } from '../lsp'
+import { registerLazyLspHandlers } from '../lazy-lsp-handlers'
 import { registerFilesystemWatcherHandlers } from '../filesystem/watchers/filesystem-watcher-handlers'
 import { registerGitHubHandlers } from '../source-control/github'
 import { registerLazyGitLabHandlers } from '../source-control/lazy-gitlab-handlers'
@@ -195,7 +195,7 @@ export async function registerCoreHandlers(
       runtime.beforeEditorSave(path)
     )
     registerFilesystemWatcherHandlers()
-    registerLspHandlers(store)
+    registerLazyLspHandlers(store)
     registerRuntimeHandlers(runtime)
     const hostsReady = registerRuntimeHostHandlers(
       store,

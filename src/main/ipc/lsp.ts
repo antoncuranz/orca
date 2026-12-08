@@ -1,4 +1,5 @@
 import { app, ipcMain, type WebContents } from 'electron'
+import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { realpath } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { Store } from '../persistence/loading-store/store'
@@ -19,10 +20,14 @@ import { hasRemoteFilesystemOwner } from './filesystem/access/remote-filesystem-
 import { resolveRegisteredWorktreePath } from './worktrees/removal/registered-worktree-roots-cache'
 import { isDescendantOrEqualExact } from '../filesystem/local-file-io/filesystem-path-containment'
 
-export function registerLspHandlers(store: Store): void {
+export function registerLspHandlers(store: Store, ipc: IpcHandleRegistrar = ipcMain): void {
   const manager = createLspSessionManager({
-    spawnServer: createLspServerSpawner(join(app.getPath('userData'), 'language-servers')),
-    javaLanguageServer: normalizeJavaLanguageServer(store.getSettings().javaLanguageServer)
+    spawnServer: (descriptor, rootPath) =>
+      createLspServerSpawner(join(app.getPath('userData'), 'language-servers'))(
+        descriptor,
+        rootPath
+      ),
+    javaLanguageServer: normalizeJavaLanguageServer(store.getSettings()?.javaLanguageServer)
   })
   const rendererDocuments = new Map<WebContents, Map<string, LspCloseDocumentArgs[]>>()
   const observedRenderers = new WeakSet<WebContents>()
@@ -66,7 +71,7 @@ export function registerLspHandlers(store: Store): void {
   })
   app.on('will-quit', () => manager.disposeAll())
 
-  ipcMain.handle(
+  ipc.handle(
     'lsp:openDocument',
     async ({ sender }, args: LspOpenDocumentArgs): Promise<LspOpenDocumentResult> => {
       if (!isAbsolute(args.filePath) || !isAbsolute(args.rootPath) || isWslUncPath(args.rootPath)) {
@@ -121,14 +126,14 @@ export function registerLspHandlers(store: Store): void {
     }
   )
 
-  ipcMain.handle('lsp:changeDocument', ({ sender }, args: LspChangeDocumentArgs): void => {
+  ipc.handle('lsp:changeDocument', ({ sender }, args: LspChangeDocumentArgs): void => {
     const key = documentKey(args.sessionId, args.fileUri)
     if (rendererDocuments.get(sender)?.has(key)) {
       manager.changeDocument(args.sessionId, args.fileUri, args.text)
     }
   })
 
-  ipcMain.handle('lsp:closeDocument', ({ sender }, args: LspCloseDocumentArgs): void => {
+  ipc.handle('lsp:closeDocument', ({ sender }, args: LspCloseDocumentArgs): void => {
     const key = documentKey(args.sessionId, args.fileUri)
     const documents = rendererDocuments.get(sender)
     const attachments = documents?.get(key)
@@ -140,7 +145,7 @@ export function registerLspHandlers(store: Store): void {
     }
   })
 
-  ipcMain.handle('lsp:request', ({ sender }, args: LspRequestArgs): Promise<unknown> => {
+  ipc.handle('lsp:request', ({ sender }, args: LspRequestArgs): Promise<unknown> => {
     const uri = jsonProperty(jsonProperty(args.params, 'textDocument'), 'uri')
     if (
       !LSP_REQUEST_METHODS.includes(args.method) ||

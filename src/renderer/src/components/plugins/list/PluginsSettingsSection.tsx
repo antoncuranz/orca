@@ -351,7 +351,7 @@ export function PluginsSettingsSection({
   )
   const content = (
     <>
-      {featureEnabled && page.openKey !== null ? null : <RequiredPluginWarnings />}
+      {settings.pluginSystemEnabled && page.openKey !== null ? null : <RequiredPluginWarnings />}
       <PluginSettingsOverview
         featureEnabled={settings.pluginSystemEnabled}
         settingsError={settingsError}

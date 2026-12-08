@@ -255,6 +255,7 @@ export async function quitAfterRendererStoppedAllSessions(
 }
 
 export function runUserInitiatedUpdateCheck(options?: UpdateCheckOptions): void {
+  mainWindow()?.webContents.send('ui:openSettings', 'updates')
   void import('../../updater/lifecycle/main-window-updater')
     .then(({ ensureAutoUpdaterConfigured }) => ensureAutoUpdaterConfigured())
     .then(() => loadUpdaterService())

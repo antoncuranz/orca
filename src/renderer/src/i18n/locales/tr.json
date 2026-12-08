@@ -28965,11 +28965,6 @@
       "serveNotSupervised": "Bu orca serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve Orca'yı hizmet yöneticisi üzerinden güncelleyin.",
       "serveUpdateIncomplete": "Sunucu güncellemesi tamamlanmadı: {{reason}}"
     },
-    "automatic": {
-      "downloading": "Orca {{version}} indiriliyor…",
-      "installing": "Orca {{version}} kuruluyor…",
-      "restarting": "Orca otomatik olarak yeniden başlayacak."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} gerekli",
       "summary": "Orca {{version}} gerekli. Güncellemek için yeniden başlatın."

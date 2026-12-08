@@ -28982,11 +28982,6 @@
       "serveNotSupervised": "Dieser orca serve-Prozess wurde nicht von einem updatefähigen Supervisor gestartet. Lass ihn weiterlaufen und aktualisiere Orca über dessen Dienstmanager.",
       "serveUpdateIncomplete": "Das Server-Update wurde nicht abgeschlossen: {{reason}}"
     },
-    "automatic": {
-      "downloading": "Orca {{version}} wird heruntergeladen…",
-      "installing": "Orca {{version}} wird installiert…",
-      "restarting": "Orca wird automatisch neu gestartet."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} ist erforderlich",
       "summary": "Orca {{version}} ist erforderlich. Zum Aktualisieren neu starten."

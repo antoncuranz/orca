@@ -14,6 +14,7 @@ export function buildLspInitializeParams(rootPath: string): object {
       textDocument: {
         hover: { contentFormat: ['markdown', 'plaintext'] },
         definition: {},
+        implementation: {},
         references: {},
         completion: {
           completionItem: { snippetSupport: false, documentationFormat: ['markdown', 'plaintext'] }

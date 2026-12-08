@@ -1,13 +1,5 @@
 // @protected-copy scope=file
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useNow } from '@/lib/window-activity/use-now'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
@@ -42,30 +34,23 @@ export function RequiredUpdateRestartContent({
   const restartNow = t('updates.teamRequired.restartNow', 'Restart now')
   if (restart.phase === 'countdown') {
     return (
-      <Dialog open>
-        <DialogContent
-          size="confirm"
-          showCloseButton={false}
-          onEscapeKeyDown={(event) => event.preventDefault()}
-          onInteractOutside={(event) => event.preventDefault()}
-        >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>
-              {t(
-                'updates.teamRequired.countdown',
-                'Orca will save your sessions and restart after the countdown. Active agents may delay the restart.'
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <p className="text-lg font-semibold">
+      <div className="flex flex-col gap-3 p-4">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        <p className="text-sm text-muted-foreground">
+          {t(
+            'updates.teamRequired.countdown',
+            'Orca will save your sessions and restart after the countdown. Active agents may delay the restart.'
+          )}
+        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold">
             <RestartCountdown key={restart.countdownEndsAt} until={restart.countdownEndsAt} />
           </p>
-          <DialogFooter>
-            <Button onClick={onRestart}>{restartNow}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <Button size="sm" onClick={onRestart}>
+            {restartNow}
+          </Button>
+        </div>
+      </div>
     )
   }
   const summary =

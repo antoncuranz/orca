@@ -856,6 +856,13 @@ jobs:
       - name: Daemon protocol crossing against newest release
         run: pnpm run check:daemon-protocol-crossing
 
+      - name: Fetch upstream compatibility release when absent
+        run: |
+          tag="v$ORCA_COMPAT_OLD_RELEASE"
+          if ! git rev-parse --verify "refs/tags/$tag^{commit}" >/dev/null 2>&1; then
+            git fetch --no-tags https://github.com/stablyai/orca.git "refs/tags/$tag:refs/tags/$tag"
+          fi
+
       # R3: a runtime launcher swap must not also bump the daemon protocol (D7.1).
       # The label is read from the event payload, so push again after applying it.
       - name: Runtime launcher change does not bump daemon protocol

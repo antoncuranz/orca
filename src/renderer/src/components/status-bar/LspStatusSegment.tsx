@@ -1,15 +1,17 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useLspStatusForFile } from '@/lib/monaco-lsp/monaco-lsp-status'
 
 export function LspStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
-  const activeFilePath = useAppStore((state) =>
-    state.activeTabType === 'editor'
-      ? (state.openFiles.find((file) => file.id === state.activeFileId)?.filePath ?? null)
-      : null
+  const activeFilePath = useAppStoreFields(
+    ['activeTabType', 'openFiles', 'activeFileId'],
+    (state) =>
+      state.activeTabType === 'editor'
+        ? (state.openFiles.find((file) => file.id === state.activeFileId)?.filePath ?? null)
+        : null
   )
   const status = useLspStatusForFile(activeFilePath)
   if (!status) {

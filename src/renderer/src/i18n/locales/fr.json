@@ -29733,11 +29733,6 @@
       "rateLimitedInMinutes_many": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes.",
       "rateLimitedInMinutesSignedOut_many": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes ou exécutez `gh auth login` pour qu'Orca puisse utiliser la limite plus élevée de votre compte."
     },
-    "automatic": {
-      "downloading": "Téléchargement d'Orca {{version}}…",
-      "installing": "Installation d'Orca {{version}}…",
-      "restarting": "Orca va redémarrer automatiquement."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} est requis",
       "summary": "Orca {{version}} est requis. Redémarrez pour mettre à jour."

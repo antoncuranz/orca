@@ -1,3 +1,4 @@
+import { openUpdateSettings } from '../../components/settings/updates/open-update-settings'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { tryFocusActiveBrowserAddressBar } from '@/components/browser-pane/assemble-chrome/address-bar/focus-active-browser-address-bar'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
@@ -62,7 +63,15 @@ export function toggleFloatingTerminalFromShortcut(): void {
 }
 
 export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): void {
-  unsubs.push(window.api.ui.onOpenSettings(openSettingsFromShortcut))
+  unsubs.push(
+    window.api.ui.onOpenSettings((target) => {
+      if (target === 'updates') {
+        openUpdateSettings()
+      } else {
+        openSettingsFromShortcut()
+      }
+    })
+  )
   registerMobilePairingIpcBridge(unsubs)
 
   const unsubscribeOpenSkillShare = window.api.ui.onOpenSkillShare?.((shareId) => {

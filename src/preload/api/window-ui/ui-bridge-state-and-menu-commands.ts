@@ -26,8 +26,8 @@ export const uiStateAndMenuCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent, ui: PersistedUIState): void => callback(ui)
     return subscribeToIpc('ui:stateChanged', listener)
   },
-  onOpenSettings: (callback: () => void): (() => void) => {
-    const listener = (_event: Electron.IpcRendererEvent) => callback()
+  onOpenSettings: (callback: (target?: 'updates') => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, target?: 'updates') => callback(target)
     return subscribeToIpc('ui:openSettings', listener)
   },
   onOpenMobilePairing: (callback: (payload: { environmentId?: string }) => void): (() => void) => {

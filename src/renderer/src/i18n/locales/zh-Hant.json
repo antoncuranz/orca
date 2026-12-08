@@ -28981,11 +28981,6 @@
       "serveNotSupervised": "這個 orca serve 行程不是由可處理更新的監管程式啟動的。請讓它繼續執行，並透過它的服務管理員更新 Orca。",
       "serveUpdateIncomplete": "伺服器更新未完成：{{reason}}"
     },
-    "automatic": {
-      "downloading": "正在下載 Orca {{version}}…",
-      "installing": "正在安裝 Orca {{version}}…",
-      "restarting": "Orca 將自動重新啟動。"
-    },
     "emergencyRequired": {
       "title": "必須更新至 Orca {{version}}",
       "summary": "必須更新至 Orca {{version}}。請重新啟動以更新。"

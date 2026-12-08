@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { editor } from 'monaco-editor'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { attachMonacoLspDocument } from '@/lib/monaco-lsp/monaco-lsp-attach'
@@ -15,22 +15,25 @@ export function useMonacoLsp(
   relativePath: string,
   worktreeId: string | undefined
 ): void {
-  const rootPath = useAppStore((state) => {
-    if (
-      !codeEditor ||
-      !worktreeId ||
-      isPairedWebClientWindow() ||
-      getConnectionIdFromState(state, worktreeId) !== null
-    ) {
-      return null
+  const rootPath = useAppStoreFields(
+    ['folderWorkspaces', 'projectGroups', 'repos', 'worktreesByRepo'],
+    (state) => {
+      if (
+        !codeEditor ||
+        !worktreeId ||
+        isPairedWebClientWindow() ||
+        getConnectionIdFromState(state, worktreeId) !== null
+      ) {
+        return null
+      }
+      const workspace = parseWorkspaceKey(worktreeId)
+      if (workspace?.type === 'folder') {
+        const folder = resolveQualifiedIndexedFolderWorkspace(state, workspace.folderWorkspaceId)
+        return folder.kind === 'selected' ? folder.value.workspace.folderPath : null
+      }
+      return findFirstIndexedWorktree(selectWorktreesByRepo(state), worktreeId)?.path ?? null
     }
-    const workspace = parseWorkspaceKey(worktreeId)
-    if (workspace?.type === 'folder') {
-      const folder = resolveQualifiedIndexedFolderWorkspace(state, workspace.folderWorkspaceId)
-      return folder.kind === 'selected' ? folder.value.workspace.folderPath : null
-    }
-    return findFirstIndexedWorktree(selectWorktreesByRepo(state), worktreeId)?.path ?? null
-  })
+  )
 
   useEffect(() => {
     if (!codeEditor || !worktreeId || !rootPath) {

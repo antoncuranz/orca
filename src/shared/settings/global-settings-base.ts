@@ -66,6 +66,7 @@ import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing
 import type { LspSettings } from '../lsp-types'
 
 type DesktopWindowSettings = {
+  editorKeybindings?: 'default' | 'vim'
   managedSettings?: string[]
   /** Windows/Linux: close (X) hides to tray instead of quitting; Linux falls back to minimizing if no tray host is confirmed. */
   minimizeToTrayOnClose?: boolean

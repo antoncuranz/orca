@@ -14,7 +14,6 @@ import { registerCudaLanguage } from '../../monaco-languages/register-cuda'
 import { registerDotenvLanguage } from '../../monaco-languages/register-dotenv'
 import { registerGlimmerLanguages } from '../../monaco-languages/register-glimmer'
 import { registerGroovyLanguage } from '../../monaco-languages/register-groovy'
-import { registerJavaLanguage } from '../../monaco-languages/register-java'
 import { registerJsonlLanguage } from '../../monaco-languages/register-jsonl'
 import { registerLeanLanguage } from '../../monaco-languages/register-lean'
 import { registerMakeLanguage } from '../../monaco-languages/register-make'
@@ -114,7 +113,6 @@ runMonacoSetupSteps([
   ['Typst language registration', () => registerTypstLanguage(monaco)],
   ['Zig language registration', () => registerZigLanguage(monaco)],
   ['Groovy language registration', () => registerGroovyLanguage(monaco)],
-  ['Java syntax highlighting', () => registerJavaLanguage(monaco)],
   ['CMake language registration', () => registerCMakeLanguage(monaco)],
   ['Make language registration', () => registerMakeLanguage(monaco)],
   ['Python language registration', () => registerPythonLanguage(monaco)],

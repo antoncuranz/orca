@@ -27,6 +27,15 @@ The fork commits, oldest first:
 4. `chore(fork): regenerate generated files`: the output of Orca's plugin generators.
    The script removes this commit before the rebase and makes it again after the rebase.
    Do not resolve conflicts in generated files by hand.
+5. `feat(editor): backport Vim keybindings and update language servers` brings in
+   [upstream PR #9755](https://github.com/stablyai/orca/pull/9755), recognizes Python stubs and
+   Windows Python scripts, and limits Java servers to Metals v2 and IntelliJ IDEA. It touches editor and settings components
+   in `src/renderer`, server discovery in `src/main/lsp`, and the corresponding defaults in `src/shared`.
+6. `feat(fork): bundle the Git Log plugin` vendors antoncuranz/orca-git-log-panel into
+   `resources/plugins/launch/antoncuranz.git-log` and lists it in `bundled-plugins.json`.
+   Upstream trusts bundled bytes only from the `stablyai` publisher, so this commit also allows
+   the `antoncuranz` publisher in two source files and skips bundled plugin sources in the
+   lint and changed-code gates. The vendored files are new and do not conflict.
 
 ## Update procedure
 
@@ -82,6 +91,12 @@ Use these rules:
 | `src/main/plugins/workers/host-api/plugin-host-workspace-method-bindings.ts` | Connects the method to that request.                                     |
 | `src/renderer/src/components/plugins/view/plugin-view-host-actions.ts`       | Opens the diff tab with Orca's `openCommitDiff`.                         |
 | `src/renderer/src/components/plugins/view/plugin-view-request-handler.ts`    | Sends the request to the handler above.                                  |
+| `src/main/plugins/bootstrap/plugin-bundled-bootstrap.ts`                     | Allows the fork publisher in bundled installs.                           |
+| `src/main/plugins/installation/plugin-install-trust.ts`                      | Trusts the fork publisher for bundled installs.                          |
+| `src/shared/plugins/catalog/fork-bundled-plugin-publishers.ts`               | Allowlist of bundled publishers (new file).                              |
+| `.oxlintrc.json`                                                             | Keeps bundled third-party sources out of lint.                           |
+| `config/scripts/preflight/changed-checks/check-changed-code-quality.mjs`     | Skips bundled third-party sources in the changed-code quality gate.      |
+| `config/scripts/static-analysis/react-doctor/check-react-doctor-changed.mjs` | Skips bundled third-party sources in the React Doctor changed gate.      |
 
 After you resolve a conflict, run `git add <files>` and `git cherry-pick --continue`.
 To cancel, run `git cherry-pick --abort` and `git reset --hard fork-backup/vX.Y.Z`.
@@ -102,6 +117,23 @@ Then run `fork/rebase-onto-release.sh --finish` again.
 
 Keep fork changes small. Prefer new files to edits of Orca files. Each edit of an Orca file can cause a conflict on a later rebase.
 
+## Bundled Git Log plugin
+
+The app ships antoncuranz/orca-git-log-panel as a bundled plugin, so a fresh install has it
+without `orca plugin install`. The source is vendored at
+`resources/plugins/launch/antoncuranz.git-log` and listed in
+`resources/plugins/launch/bundled-plugins.json` under the key `antoncuranz.git-log`.
+
+To update it, run `fork/sync-bundled-git-log-plugin.sh [ref]` (default `main`), then commit the
+changed files. The script copies the plugin's runtime files, normalizes its CRLF checkout to LF
+(the images keep their bytes), and recomputes the index hash with
+`fork/update-bundled-plugin-hash.mjs`. The packaged app verifies that hash in
+`verify-packaged-plugin-resources.cjs`.
+
+A bundled plugin installs on startup but does not bypass review: `Git Log` is a
+`trusted-worker`, so enable it once under **Settings → Plugins**. After that it updates only with
+Orca (`orca plugin update` reports it pinned).
+
 ## Managed settings
 
 The fork reads `~/.config/orca/managed-settings.json` on startup. Each JSON attribute overrides
@@ -111,3 +143,11 @@ Remove an attribute to reveal the saved profile value. Conflicting settings writ
 The automatic update controls indicate when they are managed; other settings may appear editable.
 Invalid JSON is ignored and reported in the main process log. Restart Orca after changing the file.
 Do not put secrets in the file. `ORCA_MANAGED_SETTINGS_FILE` can override the path.
+
+## File editor
+
+- Select **Vim** under **Settings → Editor → Editor keybindings** to use modal editing.
+- Orca uses Pyright for `.py`, `.pyi`, and `.pyw` files in local workspaces. Install
+  `pyright-langserver` on Orca’s PATH, then restart Orca.
+- For local Java workspaces, select **Metals v2** or **IntelliJ IDEA** under **Settings → Editor → Java language server**.
+  Previous JDT LS and Lathe selections fall back to Metals v2.

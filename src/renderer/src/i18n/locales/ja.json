@@ -29066,11 +29066,7 @@
       "serveNotSupervised": "この orca serve プロセスはアップデート対応のスーパーバイザーから起動されていません。そのまま実行を続け、サービスマネージャー経由で Orca をアップデートしてください。",
       "serveUpdateIncomplete": "サーバーのアップデートが完了しませんでした: {{reason}}"
     },
-    "automatic": {
-      "downloading": "Orca {{version}} をダウンロード中…",
-      "installing": "Orca {{version}} をインストール中…",
-      "restarting": "Orca は自動的に再起動します。"
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "Orca {{version}} が必要です",
       "summary": "Orca {{version}} が必要です。再起動してアップデートしてください。"

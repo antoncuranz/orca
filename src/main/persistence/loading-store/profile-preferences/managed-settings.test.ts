@@ -34,6 +34,25 @@ describe('managed settings', () => {
     expect(applyManagedSettings(settings, {}).telemetry?.optedIn).toBe(true)
   })
 
+  it('refreshes cached overlays after in-place settings changes', () => {
+    const settings = getDefaultSettings('/home/test')
+    settings.telemetry = {
+      optedIn: true,
+      installId: 'original',
+      existedBeforeTelemetryRelease: false
+    }
+    const managed = parseManagedSettings('{"telemetry":{"optedIn":false}}')
+    const first = applyManagedSettings(settings, managed)
+    expect(applyManagedSettings(settings, managed)).toBe(first)
+    settings.wslRuntimeRetiredNoticeRepoIds = ['drive']
+    settings.telemetry.installId = 'changed'
+    const next = applyManagedSettings(settings, managed)
+    expect(next).not.toBe(first)
+    expect(next.wslRuntimeRetiredNoticeRepoIds).toEqual(['drive'])
+    expect(next.telemetry?.installId).toBe('changed')
+    expect(next.telemetry?.optedIn).toBe(false)
+  })
+
   it('preserves saved managed leaves when updating other fields and rejects conflicting writes', () => {
     const settings = getDefaultSettings('/home/test')
     settings.telemetry = {

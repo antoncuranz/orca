@@ -1,3 +1,4 @@
+import { FORK_EDITOR_DEFAULTS } from './fork-editor-defaults'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import { DEFAULT_LINK_OPENING_SETTINGS } from './default-link-opening-settings'
@@ -72,9 +73,8 @@ export function buildDefaultSettings(args: {
     editorInlineBlame: false,
     // Why empty: the editor keeps following the terminal font unless the user opts in.
     editorFontFamily: '',
-    editorWordWrap: true,
+    ...FORK_EDITOR_DEFAULTS,
     editorRemoteJsonSchemas: true,
-    javaLanguageServer: 'jdtls',
     richMarkdownSpellcheckEnabled: true,
     markdownDefaultViewMode: 'rich',
     markdownReviewToolsEnabled: true,

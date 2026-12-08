@@ -1,15 +1,21 @@
 import type { editor } from 'monaco-editor'
 import { StatusBar, VimMode } from 'monaco-vim'
+import { bindVimExActions } from '../monaco-vim-mode'
 
 export function attachVim(
   editor: editor.IStandaloneCodeEditor,
   status: HTMLElement,
-  save: () => void
+  save: () => void | Promise<boolean>,
+  actions?: { onClose: () => void; isDirty: () => boolean }
 ): () => void {
   // The bundled initializer refocuses the editor on disposal, even from another pane.
   const bar = new StatusBar(status, editor)
   const vim = Object.assign(new VimMode(editor), { save })
+  const unbind = actions
+    ? bindVimExActions(editor, { onWrite: save, ...actions }, VimMode)
+    : undefined
   const detach = (): void => {
+    unbind?.()
     vim.dispose()
     bar.toggleVisibility(false)
     bar.clear()

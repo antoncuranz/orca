@@ -29085,11 +29085,7 @@
       "serveNotSupervised": "이 orca serve 프로세스는 업데이트를 지원하는 슈퍼바이저로 시작되지 않았습니다. 실행 상태를 유지하고 서비스 관리자를 통해 Orca를 업데이트하세요.",
       "serveUpdateIncomplete": "서버 업데이트가 완료되지 않았습니다: {{reason}}"
     },
-    "automatic": {
-      "downloading": "Orca {{version}} 다운로드 중…",
-      "installing": "Orca {{version}} 설치 중…",
-      "restarting": "Orca가 자동으로 다시 시작됩니다."
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "Orca {{version}}이(가) 필요합니다",
       "summary": "Orca {{version}}이(가) 필요합니다. 다시 시작하여 업데이트하세요."

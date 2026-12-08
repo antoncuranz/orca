@@ -23,6 +23,7 @@ import { getUpdateStatusRowModel } from './update-status-row-model'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { getGeneralUpdatesTitleSearchEntries } from '../general/general-search'
 import { getCheckForUpdatesSearchEntry } from './updates-search'
+import { UPDATE_SETTINGS_SECTION_ID } from './open-update-settings'
 
 export function GeneralUpdateSettingsSection({
   headerAction
@@ -147,6 +148,7 @@ export function GeneralUpdateSettingsSection({
       }}
     >
       <SearchableSetting
+        id={UPDATE_SETTINGS_SECTION_ID}
         title={t(
           'auto.components.settings.GeneralUpdateSettingsSection.6d27bd46e3',
           'Check for updates'

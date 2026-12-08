@@ -2,6 +2,8 @@ import { useContext, useImperativeHandle, useEffectEvent, useLayoutEffect, useRe
 import type { editor } from 'monaco-editor'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getModelText } from '../model-lifetime/buffer-text/monaco-model-file-text'
+import { VimCheatsheet } from '../VimCheatsheet'
+import { useAppStore } from '@/store'
 import { EditableMonacoContext } from './editable-monaco-context'
 
 const loadVim = () => import('./attach-vim')
@@ -9,10 +11,12 @@ const loadVim = () => import('./attach-vim')
 export function VimStatusBar({
   editor,
   onSave,
-  getFileText
+  getFileText,
+  fileId
 }: {
   editor: editor.IStandaloneCodeEditor
-  onSave: (content: string) => void
+  onSave: (content: string) => void | Promise<boolean>
+  fileId?: string
   /** The file text `:w` saves, as Ctrl+S reads it; defaults to the editor model's text. */
   getFileText?: () => string
 }): React.JSX.Element | null {
@@ -23,7 +27,7 @@ export function VimStatusBar({
   const save = useEffectEvent(() => {
     const model = editor.getModel()
     if (model) {
-      onSave(getFileText ? getFileText() : getModelText(model))
+      return onSave(getFileText ? getFileText() : getModelText(model))
     }
   })
 
@@ -37,7 +41,18 @@ export function VimStatusBar({
     void loadVim()
       .then(({ attachVim }) => {
         if (!disposed && editor.getModel()) {
-          detach = attachVim(editor, status, () => save())
+          detach = attachVim(editor, status, () => save(), {
+            onClose: () => {
+              if (fileId) {
+                useAppStore.getState().closeFile(fileId)
+              }
+            },
+            isDirty: () =>
+              fileId
+                ? useAppStore.getState().openFiles.find((file) => file.id === fileId)?.isDirty ===
+                  true
+                : false
+          })
         }
       })
       .catch((error) => console.error('Failed to load Vim keybindings', error))
@@ -45,12 +60,16 @@ export function VimStatusBar({
       disposed = true
       detach?.()
     }
-  }, [editor, enabled])
+  }, [editor, enabled, fileId])
 
   return enabled ? (
-    <div
-      ref={statusRef}
-      className="shrink-0 overflow-hidden border-t border-border px-3 py-1 font-mono text-xs whitespace-nowrap text-muted-foreground empty:hidden [&>span:first-child]:mr-3 [&_input]:text-foreground [&_input]:outline-none"
-    />
+    <div className="flex items-center border-t border-border">
+      <div
+        ref={statusRef}
+        data-orca-vim-statusbar
+        className="min-w-0 flex-1 overflow-hidden px-3 py-1 font-mono text-xs whitespace-nowrap text-muted-foreground [&>span:first-child]:mr-3 [&_input]:text-foreground [&_input]:outline-none"
+      />
+      {fileId && <VimCheatsheet />}
+    </div>
   ) : null
 }

@@ -30,7 +30,13 @@ export function AutomaticUpdatesSetting({
     'orcaProfileAuthStatus',
     (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
   )
-  const managed = useAppStoreKey('settings', (settings) => settings?.managedSettings?.some((key) => key === 'automaticUpdates' || key === 'automaticUpdateMode') === true)
+  const managed = useAppStoreKey(
+    'settings',
+    (settings) =>
+      settings?.managedSettings?.some(
+        (key) => key === 'automaticUpdates' || key === 'automaticUpdateMode'
+      ) === true
+  )
   const managedLabel = t('settings.managedByConfiguration', 'Managed by configuration.')
   const settingsLoaded = useAppStoreKey('settings', (settings) => settings !== null)
   const updateSettings = appStoreActions.updateSettingsOrThrow
@@ -88,7 +94,8 @@ export function AutomaticUpdatesSetting({
               options={AUTOMATIC_UPDATE_MODES.map((option) => ({
                 value: option,
                 label: getAutomaticUpdateModeLabel(option, t),
-                disabled: !settingsLoaded || saving || managed || (option === 'off' && teamMinimumRequired)
+                disabled:
+                  !settingsLoaded || saving || managed || (option === 'off' && teamMinimumRequired)
               }))}
             />
           )

@@ -24,6 +24,7 @@ import {
   getUpdateCheckHint
 } from '@/app-shell/updates/update-check-click-options'
 import { openHelpLink } from './help-link-open'
+import { openUpdateSettings } from '../../settings/updates/open-update-settings'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 import { appStoreActions } from '@/store/actions'
 
@@ -151,6 +152,7 @@ export function HelpMenuItems({
   const handleCheckForUpdates = (): void => {
     const modifiers = updateCheckModifiersRef.current
     updateCheckModifiersRef.current = NO_UPDATE_CHECK_MODIFIERS
+    openUpdateSettings()
     void window.api.updater.check(getUpdateCheckClickOptions(modifiers))
   }
 

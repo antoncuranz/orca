@@ -61,6 +61,7 @@ const EXT_TO_LANGUAGE: Record<string, string> = {
   '.bazel': 'python',
   '.bzl': 'python',
   '.star': 'python',
+  '.pyw': 'python',
   '.rs': 'rust',
   '.zig': 'zig',
   '.go': 'go',

@@ -29063,11 +29063,7 @@
       "serveNotSupervised": "此 orca serve 进程并非由支持更新的监管程序启动。请保持其运行，并通过对应的服务管理器更新 Orca。",
       "serveUpdateIncomplete": "服务器更新未完成：{{reason}}"
     },
-    "automatic": {
-      "downloading": "正在下载 Orca {{version}}…",
-      "installing": "正在安装 Orca {{version}}…",
-      "restarting": "Orca 将自动重启"
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "需要 Orca {{version}}",
       "summary": "需要 Orca {{version}}，请重启以更新"

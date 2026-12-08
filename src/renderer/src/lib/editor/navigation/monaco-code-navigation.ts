@@ -55,7 +55,7 @@ function cachedDefinitionPreview(
     .map((symbol) => ({ uri: model.uri, range: symbol.selectionRange }))
 }
 
-function openCrossFileDefinition(
+export function openCrossFileDefinition(
   source: Monaco.editor.ICodeEditor,
   target: PendingCrossFileTarget,
   selectionOrPosition?: Monaco.IRange | Monaco.IPosition
