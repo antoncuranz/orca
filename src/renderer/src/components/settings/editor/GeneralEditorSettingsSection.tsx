@@ -23,6 +23,8 @@ import { EditorFormatOnSaveSetting } from './EditorFormatOnSaveSetting'
 import { EditorInsertFinalNewlineSetting } from './EditorInsertFinalNewlineSetting'
 import { EditorEndOfLineSetting } from './EditorEndOfLineSetting'
 import { EditorTypographySettings } from './EditorTypographySettings'
+import { JavaLanguageServerSetting } from './JavaLanguageServerSetting'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import {
   createAutoSaveDelayDraftState,
   resolveAutoSaveDelayDraftState,
@@ -155,6 +157,9 @@ export function GeneralEditorSettingsSection({
         </SearchableSetting>
       </SettingsGroup>
       <SettingsGroup title={t('settings.general.editorGroups.editor', 'Editor')}>
+        {!isPairedWebClientWindow() && (
+          <JavaLanguageServerSetting settings={settings} updateSettings={updateSettings} />
+        )}
         <EditorFontFamilySetting
           settings={settings}
           updateSettings={updateSettings}

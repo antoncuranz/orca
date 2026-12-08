@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import type { editor } from 'monaco-editor'
+import type { editor, IPosition } from 'monaco-editor'
 import { installMonacoDiffChangeNavigationShortcut } from '../../commands/editor-shortcuts'
+import { diffTargetPosition } from './diff-target-position'
 
 export type DiffEditorRegistrationContextValue = {
   registerDiffEditor: (editor: editor.IStandaloneDiffEditor) => void
@@ -11,6 +12,7 @@ export type DiffNavigationContextValue = {
   goToPreviousDiff: () => void
   goToNextDiff: () => void
   changeCount: number
+  getTargetPosition: () => IPosition | null
 }
 
 const noop = (): void => {}
@@ -24,7 +26,8 @@ const DiffEditorRegistrationContext = createContext<DiffEditorRegistrationContex
 const DiffNavigationContext = createContext<DiffNavigationContextValue>({
   goToPreviousDiff: noop,
   goToNextDiff: noop,
-  changeCount: 0
+  changeCount: 0,
+  getTargetPosition: () => null
 })
 
 function countChanges(diffEditor: editor.IStandaloneDiffEditor): number {
@@ -37,6 +40,7 @@ export function DiffNavigationProvider({
   children: React.ReactNode
 }): React.JSX.Element {
   const editorRef = useRef<editor.IStandaloneDiffEditor | null>(null)
+  const cursorSideRef = useRef<'original' | 'modified'>('modified')
   const updateSubRef = useRef<{ dispose: () => void } | null>(null)
   // Share the registered editor across header buttons and F7/Shift+F7 shortcuts.
   const shortcutCleanupRef = useRef<(() => void) | null>(null)
@@ -45,13 +49,23 @@ export function DiffNavigationProvider({
 
   const registerDiffEditor = useCallback((diffEditor: editor.IStandaloneDiffEditor) => {
     editorRef.current = diffEditor
+    cursorSideRef.current = 'modified'
     updateSubRef.current?.dispose()
-    updateSubRef.current = diffEditor.onDidUpdateDiff(() => {
-      // Ignore stale editor callbacks after a fast registration swap.
-      if (editorRef.current === diffEditor) {
-        setChangeCount(countChanges(diffEditor))
-      }
-    })
+    const subscriptions = [
+      diffEditor.onDidUpdateDiff(() => {
+        // Ignore stale editor callbacks after a fast registration swap.
+        if (editorRef.current === diffEditor) {
+          setChangeCount(countChanges(diffEditor))
+        }
+      }),
+      diffEditor.getOriginalEditor().onDidFocusEditorText(() => {
+        cursorSideRef.current = 'original'
+      }),
+      diffEditor.getModifiedEditor().onDidFocusEditorText(() => {
+        cursorSideRef.current = 'modified'
+      })
+    ]
+    updateSubRef.current = { dispose: () => subscriptions.forEach((sub) => sub.dispose()) }
     shortcutCleanupRef.current?.()
     shortcutCleanupRef.current = installMonacoDiffChangeNavigationShortcut(diffEditor)
     setChangeCount(countChanges(diffEditor))
@@ -78,6 +92,11 @@ export function DiffNavigationProvider({
     editorRef.current?.goToDiff('next')
   }, [])
 
+  const getTargetPosition = useCallback(() => {
+    const diffEditor = editorRef.current
+    return diffEditor ? diffTargetPosition(diffEditor, cursorSideRef.current) : null
+  }, [])
+
   useEffect(() => {
     return () => {
       updateSubRef.current?.dispose()
@@ -95,9 +114,10 @@ export function DiffNavigationProvider({
     () => ({
       goToPreviousDiff,
       goToNextDiff,
-      changeCount
+      changeCount,
+      getTargetPosition
     }),
-    [goToPreviousDiff, goToNextDiff, changeCount]
+    [goToPreviousDiff, goToNextDiff, changeCount, getTargetPosition]
   )
 
   return (

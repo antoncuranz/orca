@@ -27,6 +27,10 @@ export function AutomaticUpdatesSetting({
   const teamPolicy = useAppStore(
     (state) => getOrcaCloudTeamCapabilities(state.orcaProfileAuthStatus)?.teamPolicy
   )
+  const managed = useAppStore((state) =>
+    state.settings?.managedSettings?.some((key) => key === 'automaticUpdates' || key === 'automaticUpdateMode') === true
+  )
+  const managedLabel = t('settings.managedByConfiguration', 'Managed by configuration.')
   const settingsLoaded = useAppStore((state) => state.settings !== null)
   const updateSettings = useAppStore((state) => state.updateSettingsOrThrow)
   const labelId = useId()
@@ -38,7 +42,7 @@ export function AutomaticUpdatesSetting({
     resolveAutomaticUpdatesSettingState(mode, teamPolicy, appVersion)
 
   function selectMode(next: AutomaticUpdateMode): void {
-    if (next === effectiveMode || (next === 'off' && teamMinimumRequired)) {
+    if (managed || next === effectiveMode || (next === 'off' && teamMinimumRequired)) {
       return
     }
     setSaving(true)
@@ -55,7 +59,7 @@ export function AutomaticUpdatesSetting({
   return (
     <SearchableSetting
       title={title}
-      description={description}
+      description={managed ? `${description} ${managedLabel}` : description}
       keywords={['update', 'automatic', 'behavior', 'disable', 'off', 'manual', 'check', 'install']}
     >
       {/* What the chosen mode does is a tooltip, so the row stays one line: hovering the label or
@@ -101,7 +105,7 @@ export function AutomaticUpdatesSetting({
                       value: option,
                       label: getAutomaticUpdateModeLabel(option, t),
                       disabled:
-                        !settingsLoaded || saving || (option === 'off' && teamMinimumRequired)
+                        !settingsLoaded || saving || managed || (option === 'off' && teamMinimumRequired)
                     }))}
                   />
                 </span>
@@ -113,6 +117,7 @@ export function AutomaticUpdatesSetting({
           )
         }
       />
+      {managed && <span className="text-settings-detail text-muted-foreground">{managedLabel}</span>}
       {locked ? null : (
         <span id={descriptionId} className="sr-only">
           {modeDescription}

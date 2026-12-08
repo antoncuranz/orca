@@ -2,7 +2,7 @@
 
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import type { OnboardingFeatureSetupDeps } from '@/components/onboarding/onboarding-feature-setup'
-import type { editor, languages } from 'monaco-editor'
+import type { editor, IDisposable, languages, Uri } from 'monaco-editor'
 import type { MonacoE2EProbe } from './components/editor/monaco/monaco-e2e-probe'
 import type { TerminalWorktreeParkingDebugVerdict } from './components/terminal-pane/parking/instrumentation/terminal-parking-e2e-overrides'
 import type { TerminalPtyPreSpawnE2EBarrier } from './components/terminal-pane/pty-transport/ipc/terminal-pty-pre-spawn-e2e-barrier'
@@ -16,6 +16,27 @@ declare module 'monaco-editor/esm/vs/basic-languages/python/python.js' {
 declare module 'monaco-editor/esm/vs/basic-languages/markdown/markdown.js' {
   export const conf: languages.LanguageConfiguration
   export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/java/java.js' {
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/editor/contrib/gotoSymbol/browser/peek/referencesWidget.js' {
+  export const ReferenceWidget: { readonly prototype: unknown }
+  export function setReferencePreviewResolver(
+    factory: (source: editor.ICodeEditor) =>
+      | (IDisposable & {
+          resolve(uri: Uri): Promise<
+            | (IDisposable & {
+                object: { readonly textEditorModel: editor.ITextModel | undefined }
+                readOnly?: boolean
+              })
+            | undefined
+          >
+        })
+      | undefined
+  ): void
 }
 
 declare module 'monaco-editor/esm/vs/basic-languages/cpp/cpp.js' {
