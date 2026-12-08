@@ -2116,6 +2116,15 @@
       "lf": "LF",
       "crlf": "CRLF"
     },
+    "javaLanguageServer": {
+      "title": "Java language server",
+      "description": "For Java files in local workspaces. Restart Orca to apply changes.",
+      "keywords": "java lsp jdtls lathe metals intellij jetbrains",
+      "jdtlsSetup": "Install jdtls on Orca’s PATH.",
+      "latheSetup": "Set up Lathe in your build and add its installed launcher directory to Orca’s PATH.",
+      "metalsSetup": "Install a Metals v2 launcher named metals-v2 on Orca’s PATH.",
+      "intellijSetup": "Add intellij-server to Orca’s PATH after accepting JetBrains’ license terms and activating the server."
+    },
     "repositoryFormatter": {
       "description": "Use this project’s formatter for Format on Save.",
       "saveFailed": "Could not save formatter settings.",
@@ -2899,7 +2908,8 @@
       "upgradeBannerTitle": "Upgrade to Multi-Repo Project",
       "upgradeBannerDescription": "Convert this folder group into a single Multi-Repo Project with coordinated worktrees and unified Source Control. Your custom hooks and workspaces are preserved.",
       "upgradeButton": "Upgrade to Multi-Repo Project"
-    }
+    },
+    "managedByConfiguration": "Managed by configuration."
   },
   "menu": {
     "checkForUpdates": "Check for Updates...",
@@ -7158,6 +7168,11 @@
             "onDescription": "Keep this computer awake continuously",
             "autoDescription": "Stay awake while an agent is working",
             "offDescription": "Allow normal system sleep behavior"
+          },
+          "LspStatusSegment": {
+            "starting": "Language server starting…",
+            "running": "Language server · {{server}}",
+            "badge": "LSP"
           },
           "RuntimeHostStatusRow": {
             "previous_connection_closed": "The previous connection closed",

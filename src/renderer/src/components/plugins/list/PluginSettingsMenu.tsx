@@ -18,6 +18,7 @@ export function PluginSettingsMenu({
   suggestionsEnabled,
   onToggleSuggestions,
   autoUpdateEnabled,
+  autoUpdateManaged,
   onToggleAutoUpdate,
   open,
   onOpenChange,
@@ -29,6 +30,7 @@ export function PluginSettingsMenu({
   suggestionsEnabled: boolean
   onToggleSuggestions: () => void
   autoUpdateEnabled: boolean
+  autoUpdateManaged: boolean
   onToggleAutoUpdate: () => void
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -70,7 +72,7 @@ export function PluginSettingsMenu({
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem
           checked={autoUpdateEnabled}
-          disabled={!featureEnabled}
+          disabled={!featureEnabled || autoUpdateManaged}
           onCheckedChange={onToggleAutoUpdate}
           onSelect={(event) => event.preventDefault()}
           className="items-start"
@@ -87,6 +89,8 @@ export function PluginSettingsMenu({
                 'auto.components.settings.PluginSettingsMenu.autoUpdateHint',
                 'Asks again only for new access'
               )}
+              {autoUpdateManaged &&
+                ` ${t('settings.managedByConfiguration', 'Managed by configuration.')}`}
             </span>
           </span>
         </DropdownMenuCheckboxItem>

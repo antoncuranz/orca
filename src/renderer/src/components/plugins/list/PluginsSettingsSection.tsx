@@ -333,13 +333,13 @@ export function PluginsSettingsSection({
     await loadPluginList(window.api.plugins.refresh())
   }
 
-  const featureEnabled = settings.pluginSystemEnabled
   const headerAction = (
     <PluginsHeaderActions
-      featureEnabled={featureEnabled}
+      featureEnabled={settings.pluginSystemEnabled}
       suggestionsEnabled={settings.pluginFileTypeSuggestions !== false}
       onToggleSuggestions={() => void toggleSuggestions()}
       autoUpdateEnabled={isPluginAutoUpdateOn(settings)}
+      autoUpdateManaged={settings.managedSettings?.includes('pluginUpdatePolicy') === true}
       onToggleAutoUpdate={() => void toggleAutoUpdate()}
       open={settingsMenuOpen}
       onOpenChange={setSettingsMenuOpen}
@@ -353,7 +353,7 @@ export function PluginsSettingsSection({
     <>
       {featureEnabled && page.openKey !== null ? null : <RequiredPluginWarnings />}
       <PluginSettingsOverview
-        featureEnabled={featureEnabled}
+        featureEnabled={settings.pluginSystemEnabled}
         settingsError={settingsError}
         loading={loading}
         error={error}
@@ -421,8 +421,8 @@ export function PluginsSettingsSection({
     <PluginsSectionFrame
       railPage={railPage}
       page={page}
-      featureEnabled={featureEnabled}
-      count={featureEnabled && !loading && !error ? plugins.length : null}
+      featureEnabled={settings.pluginSystemEnabled}
+      count={settings.pluginSystemEnabled && !loading && !error ? plugins.length : null}
       headerAction={headerAction}
     >
       {content}

@@ -50,6 +50,7 @@ import type {
 } from './profile-writing/profile-state-authority'
 
 export type StoreOptions = StoreRuntimeOptions & {
+  managedSettings?: Parameters<typeof createStoreDomains>[1]
   initializeHomeWorkspace?: boolean
   assignOnboardingAgentSurfaceCohort?: () => OnboardingAgentSurfaceCohort
   serializedState?: string
@@ -97,7 +98,7 @@ export class Store {
     const imported = options.serializedState !== undefined
     this.runtime = new StoreRuntimeState(options)
     this.runtime.writesFrozen = imported
-    this.domains = createStoreDomains(this.runtime)
+    this.domains = createStoreDomains(this.runtime, options.managedSettings)
     installStoreDomainContexts(this, this.domains)
     this.runtime.flushOrThrow = () => this.flushOrThrow()
     this.runtime.runDurableMutation = (mutate) => this.runDurableMutation(mutate)

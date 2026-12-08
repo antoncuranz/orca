@@ -193,7 +193,8 @@ export function createOpenHistoryDiff(
           entry.path,
           'diff',
           isPreview,
-          editorItemTargetGroupId
+          editorItemTargetGroupId,
+          options?.selection
         )
       )
     }

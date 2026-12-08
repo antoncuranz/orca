@@ -49,6 +49,7 @@ import { applyAutomaticAccountSwitchSettingsUpdate } from './automatic-account-s
 
 export type SettingsMutationOperations = {
   state: PersistedState
+  preserveManagedSettings?: (current: GlobalSettings, previous: GlobalSettings) => GlobalSettings
   bumpLocalWorktreeScanGeneration: (repoId: string) => void
   removeRetainedBlob: ProtectedSecretPersistence['removeRetainedBlob']
   scheduleSave: () => void
@@ -282,15 +283,17 @@ export function updateSettings(
       : operations.state.settings.telemetry
   reconcileSourceControlSettingsUpdate(operations.state.settings, sanitizedUpdates)
   const previousSettings = operations.state.settings
-  operations.state.settings = {
-    ...operations.state.settings,
+  const nextSettings = {
+    ...previousSettings,
     ...sanitizedUpdates,
     notifications: normalizeNotificationSettings({
-      ...operations.state.settings.notifications,
+      ...previousSettings.notifications,
       ...sanitizedUpdates.notifications
     }),
     ...(mergedTelemetry !== undefined ? { telemetry: mergedTelemetry } : {})
   }
+  operations.state.settings =
+    operations.preserveManagedSettings?.(nextSettings, previousSettings) ?? nextSettings
   publishSettingsUpdate(operations, updates, sanitizedUpdates, previousSettings, options)
   return operations.state.settings
 }

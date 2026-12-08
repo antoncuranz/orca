@@ -41,6 +41,7 @@ import type { GitLabApi } from './api/gitlab/gitlab-api'
 import type { BitbucketApi, HostedReviewApi } from './api/hosted-review/hosted-review-api'
 import type { JiraApi } from './api/work-items/jira-api'
 import type { LinearApi } from './api/work-items/linear-api'
+import type { LspApi } from './api/editor/lsp-api'
 import type { MobileApi } from './api/mobile/mobile-api'
 import type { NativeChatApi } from './api/native-chat/native-chat-api'
 import type { OnboardingApi, StarNagApi } from './api/onboarding/onboarding-api'
@@ -181,6 +182,7 @@ export type PreloadApi = {
   aiVault: AiVaultApi
   nativeChat: NativeChatApi
   fs: FilesystemApi['fs']
+  lsp: LspApi
   git: Merged<GitInspectionApi & GitOperationApi>
   ui: Merged<
     UiCommandEventApi & UiWindowApi & BotLinkEventApi & StartupDraftUiApi & HistorySwipeUiApi

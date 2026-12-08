@@ -24,6 +24,7 @@ import { MONACO_CARD_INSET_CLASS, MONACO_TOP_PADDING } from './monaco-surface-in
 import { buildEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
 import { useMonacoRevealScheduler } from './use-monaco-reveal-scheduler'
 import type { MonacoContentSyncMode } from '../model-lifetime/buffer-text/monaco-content-sync'
+import { useMonacoLsp } from './use-monaco-lsp'
 import { useMonacoContentSyncBridge } from '../model-lifetime/buffer-text/use-monaco-content-sync-bridge'
 import { useMonacoMarkdownAnnotations } from '../markdown-source-tools/monaco/use-monaco-markdown-annotations'
 import { useMonacoEditorDecorations } from './use-monaco-editor-decorations'
@@ -173,6 +174,7 @@ export default function MonacoEditor({
     fileId,
     onContentChange
   })
+  useMonacoLsp(liveTail ? null : mountedEditor, relativePath, worktreeId)
   const annotations = useMonacoMarkdownAnnotations({
     mountedEditor,
     editorContainerRef,
