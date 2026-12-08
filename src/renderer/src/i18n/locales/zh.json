@@ -14438,6 +14438,13 @@
           "staleUsage": "上次已知用量 — 最近一次刷新失败：{{reason}}",
           "usageLabel": "用量",
           "noAllowance": "Copilot 报告此账户没有 AI 额度"
+        },
+        "EditorKeybindingsSetting": {
+          "keywords": "vim 按键绑定 键位映射 模态编辑 移动",
+          "78648745bc": "编辑器按键绑定",
+          "1b23c01cc6": "默认",
+          "77674e2d1e": "Vim",
+          "a30ca600ee": "在代码编辑器中使用 Vim 模式按键绑定，而非标准编辑方式。"
         }
       },
       "right": {
@@ -26335,11 +26342,7 @@
       "automaticInstallTerminalBusy": "重启会结束部分终端会话。Orca 会在之后检查更新时重试",
       "macStagingTimeout": "macOS 仍在准备更新。如果长时间停留在此状态，请退出并重新打开 Orca"
     },
-    "automatic": {
-      "downloading": "正在下载 Orca {{version}}…",
-      "installing": "正在安装 Orca {{version}}…",
-      "restarting": "Orca 将自动重启"
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "需要 Orca {{version}}",
       "summary": "需要 Orca {{version}}，请重启以更新"

@@ -14689,6 +14689,13 @@
           "keyStoredOnHostHelpNoName": "La clave se guarda en el servidor remoto y desde allí se envía únicamente a api.deepseek.com para consultar el saldo. Tiene prioridad sobre DEEPSEEK_API_KEY.",
           "usingEnvOnHostHelpNoName": "Orca lee DEEPSEEK_API_KEY del entorno del servidor remoto. Guarda una clave a continuación para usarla en su lugar.",
           "notConfiguredOnHostHelpNoName": "Guarda una clave de API de DeepSeek a continuación o configura DEEPSEEK_API_KEY en el servidor remoto."
+        },
+        "EditorKeybindingsSetting": {
+          "keywords": "vim atajos teclas mapa de teclado edición modal movimientos",
+          "78648745bc": "Atajos del editor",
+          "1b23c01cc6": "Predeterminado",
+          "77674e2d1e": "Vim",
+          "a30ca600ee": "Usa los atajos modales de Vim en el editor de código en lugar de la edición estándar."
         }
       },
       "right": {
@@ -27050,11 +27057,7 @@
       "automaticInstallTerminalBusy": "Algunos terminales se cerrarían al reiniciar. Orca lo volverá a intentar en una comprobación posterior.",
       "macStagingTimeout": "macOS sigue preparando la actualización. Si el problema continúa, cierra Orca y vuelve a abrirlo."
     },
-    "automatic": {
-      "downloading": "Descargando Orca {{version}}…",
-      "installing": "Instalando Orca {{version}}…",
-      "restarting": "Orca se reiniciará automáticamente."
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "Se requiere Orca {{version}}",
       "summary": "Se requiere Orca {{version}}. Reinicia para actualizar."

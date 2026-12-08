@@ -26157,11 +26157,6 @@
       "automaticInstallTerminalBusy": "重新啟動會結束部分終端機工作階段。Orca 會在之後檢查更新時重試。",
       "macStagingTimeout": "macOS 仍在準備更新。如果此狀態持續，請結束並重新開啟 Orca。"
     },
-    "automatic": {
-      "downloading": "正在下載 Orca {{version}}…",
-      "installing": "正在安裝 Orca {{version}}…",
-      "restarting": "Orca 將自動重新啟動。"
-    },
     "emergencyRequired": {
       "title": "必須更新至 Orca {{version}}",
       "summary": "必須更新至 Orca {{version}}。請重新啟動以更新。"

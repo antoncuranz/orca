@@ -27136,11 +27136,6 @@
       "automaticInstallTerminalBusy": "Certains terminaux seraient fermés au redémarrage. Orca réessaiera lors d’une prochaine vérification des mises à jour.",
       "macStagingTimeout": "macOS prépare toujours la mise à jour. Si cela persiste, quittez Orca et rouvrez-le."
     },
-    "automatic": {
-      "downloading": "Téléchargement d'Orca {{version}}…",
-      "installing": "Installation d'Orca {{version}}…",
-      "restarting": "Orca va redémarrer automatiquement."
-    },
     "emergencyRequired": {
       "title": "Orca {{version}} est requis",
       "summary": "Orca {{version}} est requis. Redémarrez pour mettre à jour."

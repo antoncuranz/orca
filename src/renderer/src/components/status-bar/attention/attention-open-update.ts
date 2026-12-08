@@ -3,6 +3,7 @@ import type { AppState } from '@/store/types'
 import { wslHostsAvailable } from '@/runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { requestSkillFreshnessUpdateDialog } from '../../skills/freshness/skill-freshness-update-dialog'
 import type { AttentionUpdateId } from './attention-update-notices'
+import { UPDATE_SETTINGS_SECTION_ID } from '../../settings/updates/open-update-settings'
 import { pendingWslRuntimeUpdateHostIds } from './wsl-runtime-update-hosts'
 
 type OpenUpdateState = Pick<
@@ -23,7 +24,12 @@ export function openAttentionUpdate(
   available: boolean = wslHostsAvailable()
 ): void {
   if (id === 'app') {
-    state.setUpdateCardCollapsed(false)
+    state.openSettingsTarget({
+      pane: 'general',
+      repoId: null,
+      sectionId: UPDATE_SETTINGS_SECTION_ID
+    })
+    state.openSettingsPage()
   } else if (id === 'servers') {
     state.setRemoteServerUpdateDialogOpen(true)
   } else if (id === 'wsl-runtime') {

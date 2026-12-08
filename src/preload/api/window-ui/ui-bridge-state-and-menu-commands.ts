@@ -25,8 +25,8 @@ export const uiStateAndMenuCommandsApi = {
     ipcRenderer.on('ui:stateChanged', listener)
     return () => ipcRenderer.removeListener('ui:stateChanged', listener)
   },
-  onOpenSettings: (callback: () => void): (() => void) => {
-    const listener = (_event: Electron.IpcRendererEvent) => callback()
+  onOpenSettings: (callback: (target?: 'updates') => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, target?: 'updates') => callback(target)
     ipcRenderer.on('ui:openSettings', listener)
     return () => ipcRenderer.removeListener('ui:openSettings', listener)
   },

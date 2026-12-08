@@ -2129,9 +2129,7 @@
     "javaLanguageServer": {
       "title": "Java language server",
       "description": "For Java files in local workspaces. Restart Orca to apply changes.",
-      "keywords": "java lsp jdtls lathe metals intellij jetbrains",
-      "jdtlsSetup": "Install jdtls on Orca’s PATH.",
-      "latheSetup": "Set up Lathe in your build and add its installed launcher directory to Orca’s PATH.",
+      "keywords": "java lsp metals intellij jetbrains",
       "metalsSetup": "Install a Metals v2 launcher named metals-v2 on Orca’s PATH.",
       "intellijSetup": "Add intellij-server to Orca’s PATH after accepting JetBrains’ license terms and activating the server."
     },
@@ -16105,6 +16103,13 @@
           "staleUsage": "Last known usage — the latest refresh failed: {{reason}}",
           "usageLabel": "Usage",
           "noAllowance": "Copilot reported no AI credit allowance for this account."
+        },
+        "EditorKeybindingsSetting": {
+          "keywords": "vim keybindings keymap modal motions",
+          "78648745bc": "Editor keybindings",
+          "1b23c01cc6": "Default",
+          "77674e2d1e": "Vim",
+          "a30ca600ee": "Use Vim modal keybindings in the file editor."
         }
       },
       "right": {
@@ -19703,6 +19708,40 @@
           "label": "Image carousel",
           "roledescription": "carousel",
           "unavailable": "Image unavailable"
+        },
+        "VimCheatsheet": {
+          "title": "Vim command reference",
+          "triggerLabel": "Vim commands",
+          "groupModes": "Modes",
+          "cmdInsert": "Insert before / after the cursor",
+          "cmdOpenLine": "Open a new line below / above",
+          "cmdVisual": "Character / line visual selection",
+          "cmdNormal": "Return to normal mode",
+          "groupMotions": "Move",
+          "cmdArrows": "Left, down, up, right",
+          "cmdWord": "Next / previous / end of word",
+          "cmdLineEnds": "Start, first non-blank, end of line",
+          "cmdFileEnds": "Top / bottom of file",
+          "cmdFindChar": "Jump to / before a character",
+          "cmdMatchPair": "Jump to matching bracket",
+          "groupEdit": "Edit",
+          "cmdDeleteChar": "Delete the character",
+          "cmdDelete": "Delete line / word",
+          "cmdChange": "Change line / word",
+          "cmdYankPaste": "Yank line / paste",
+          "cmdIndent": "Indent / outdent line",
+          "cmdUndoRedo": "Undo / redo",
+          "cmdRepeat": "Repeat the last change",
+          "groupSearch": "Search & command",
+          "cmdSearch": "Search forward / back, next / previous",
+          "cmdSearchWord": "Search word under cursor",
+          "cmdSubstitute": "Substitute (no live preview)",
+          "cmdWrite": "Save the file",
+          "unsupported": "Not supported: gd (go-to-definition), :%s live-preview highlighting, and Backspace replay inside a recorded macro.",
+          "cmdMacro": "Record / replay a macro",
+          "cmdWriteQuit": "Save and close",
+          "cmdQuit": "Close the editor",
+          "cmdSet": "Line numbers, wrap, tab width"
         }
       },
       "diff": {
@@ -27785,11 +27824,7 @@
       "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Orca can use your account's higher limit.",
       "teamUpdatePolicy": "Your team manages Orca updates."
     },
-    "automatic": {
-      "downloading": "Downloading Orca {{version}}…",
-      "installing": "Installing Orca {{version}}…",
-      "restarting": "Orca will restart automatically."
-    },
+    "automatic": {},
     "emergencyRequired": {
       "title": "Orca {{version}} is required",
       "summary": "Orca {{version}} is required. Restart to update."

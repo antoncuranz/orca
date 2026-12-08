@@ -52,6 +52,7 @@ import type { UncHostGlobalSettings } from '../file-access/unc-host'
 import type { WslDriveLegacyGitSetting } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
 import type { LspSettings } from '../lsp-types'
 type DesktopWindowSettings = {
+  editorKeybindings?: 'default' | 'vim'
   managedSettings?: string[]
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
   minimizeToTrayOnClose?: boolean

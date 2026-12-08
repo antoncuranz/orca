@@ -28086,11 +28086,6 @@
       "automaticInstallTerminalBusy": "При перезапуске некоторые терминалы завершат работу. Orca повторит попытку при одной из следующих проверок обновлений.",
       "macStagingTimeout": "macOS всё ещё подготавливает обновление. Если это продолжается, завершите работу Orca и откройте приложение снова."
     },
-    "automatic": {
-      "downloading": "Загрузка Orca {{version}}…",
-      "installing": "Установка Orca {{version}}…",
-      "restarting": "Orca перезапустится автоматически."
-    },
     "emergencyRequired": {
       "title": "Требуется Orca {{version}}",
       "summary": "Требуется Orca {{version}}. Перезапустите приложение для обновления."
