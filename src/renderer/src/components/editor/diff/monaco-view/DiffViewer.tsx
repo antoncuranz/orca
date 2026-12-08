@@ -33,6 +33,7 @@ import { MONACO_CARD_INSET_CLASS } from '../../monaco/monaco-surface-insets'
 import { VimStatusBar } from '../../monaco/VimStatusBar'
 import { usePluginSyntaxLanguage } from '../../monaco/use-plugin-syntax-language'
 import { applyModelLanguage } from '@/lib/monaco-languages/plugin-syntax-editor-options'
+import { useMonacoLsp } from '../../monaco/use-monaco-lsp'
 import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { wholeFileDiffTintClass } from './whole-file-diff-tint'
 import { syncKeptDiffModelsOnMount } from './diff-kept-model-content-sync'
@@ -107,6 +108,7 @@ export default function DiffViewer({
     diffWordWrapRef.current = diffWordWrap
   }, [diffWordWrap])
   const [modifiedEditor, setModifiedEditor] = useState<editor.IStandaloneCodeEditor | null>(null)
+  useMonacoLsp(modifiedEditor, relativePath, worktreeId)
   const editableFileId = editable ? modelOwnerKey : undefined
   const newModelLineEnding = useOpenFileNewModelLineEnding(editableFileId)
   useDiffModelLineEnding(editable ? modifiedEditor : null, newModelLineEnding, language)

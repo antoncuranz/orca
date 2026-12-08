@@ -5,6 +5,7 @@ import { createInitialHomeProject } from '../../loading-store/profile-loading/in
 import { Store } from '../../loading-store/store'
 import { ensureProfileStatePreMigrationBackup } from '../backup/profile-state-pre-migration-backup'
 import { runProfileStateBackupWorker } from '../backup/profile-state-backup-worker'
+import { readManagedSettings } from '../../loading-store/profile-preferences/managed-settings'
 import {
   prepareProfileStateStore,
   type ProfileStateStoreFactoryOptions,
@@ -65,6 +66,7 @@ export async function createLiveProfileStateStore(
       await authority.assertCurrentRevision()
     }
     admitted = true
+    const managedSettings = await readManagedSettings()
     // COMPAT(profile-pre-migration-backup): profile copy before the layout repairs at load; remove one release after the window-owned path is deleted.
     const skipLayoutOwnerLoadRepairs =
       (await ensureProfileStatePreMigrationBackup(options.databaseFile, options.profileId, (job) =>
@@ -89,6 +91,7 @@ export async function createLiveProfileStateStore(
     return {
       ...prepared,
       store: new Store({
+        managedSettings,
         dataFile: options.dataFile,
         storageAuthority: options.storageAuthority,
         initialHomeProject:

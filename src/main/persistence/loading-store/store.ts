@@ -52,6 +52,8 @@ import type {
 
 export type StoreOptions = StoreRuntimeOptions & {
   initialHomeProject?: Repo
+  managedSettings?: Parameters<typeof createStoreDomains>[1]
+  initializeHomeWorkspace?: boolean
   assignOnboardingAgentSurfaceCohort?: () => OnboardingAgentSurfaceCohort
   serializedState?: string
   collectUnboundPaneAlias?: (entry: ProfileStateStartupPaneAlias) => void
@@ -98,7 +100,7 @@ export class Store {
     const imported = options.serializedState !== undefined
     this.runtime = new StoreRuntimeState(options)
     this.runtime.writesFrozen = imported
-    this.domains = createStoreDomains(this.runtime)
+    this.domains = createStoreDomains(this.runtime, options.managedSettings)
     installStoreDomainContexts(this, this.domains)
     this.runtime.flushOrThrow = () => this.flushOrThrow()
     this.runtime.runDurableMutation = (mutate, options) => this.runDurableMutation(mutate, options)

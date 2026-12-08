@@ -30,6 +30,13 @@ import {
   type SwitchWrites
 } from './settings-flush-rollback'
 import { bumpLocalWorktreeScanGeneration } from '../../../workspaces/catalog/local-worktree-scan-generation'
+import {
+  applyManagedSettings,
+  filterManagedUpdates,
+  resolveManagedUpdatesForListeners,
+  restoreManagedSettings,
+  type ManagedSettings
+} from './managed-settings'
 
 type ProfilePreferencesRuntime = Pick<
   StoreRuntimeState,
@@ -57,21 +64,24 @@ type ProfilePreferencesContext = {
   runtime: ProfilePreferencesRuntime
   scheduling: WriteSchedulingOperations
   switchWrites: SwitchWrites
+  managed: Partial<ManagedSettings>
 }
 
 export class ProfilePreferences {
   readonly [profilePreferencesContext]: ProfilePreferencesContext
 
-  constructor(runtime: ProfilePreferencesRuntime, scheduling: WriteSchedulingOperations) {
+  constructor(runtime: ProfilePreferencesRuntime, scheduling: WriteSchedulingOperations, managed: Partial<ManagedSettings>) {
     this[profilePreferencesContext] = {
       runtime,
       scheduling,
-      switchWrites: {}
+      switchWrites: {},
+      managed
     }
   }
 
   getSettings(): GlobalSettings {
-    return this[profilePreferencesContext].runtime.state.settings
+    const { runtime, managed } = this[profilePreferencesContext]
+    return applyManagedSettings(runtime.state.settings, managed)
   }
 
   onSettingsChanged(
@@ -96,12 +106,13 @@ export class ProfilePreferences {
     updates: Partial<GlobalSettings>,
     options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
   ): GlobalSettings {
-    const { runtime, scheduling, switchWrites } = this[profilePreferencesContext]
+    const { runtime, scheduling, switchWrites, managed } = this[profilePreferencesContext]
     const ui = runtime.state.ui
-    return updateSettingsOperation(
+    updateSettingsOperation(
       {
         state: runtime.state,
         bumpLocalWorktreeScanGeneration,
+        preserveManagedSettings: (current, previous) => restoreManagedSettings(current, previous, managed),
         removeRetainedBlob: (slot) => runtime.protectedSecrets.removeRetainedBlob(slot),
         scheduleSave: () => {
           recordSwitchWrites(switchWrites, updates)
@@ -110,9 +121,10 @@ export class ProfilePreferences {
         notifySettingsChanged: (changed, originWebContentsId) =>
           notifySettingsChanged(this, changed, originWebContentsId)
       },
-      updates,
+      filterManagedUpdates(updates, managed, runtime.state.settings),
       options
     )
+    return this.getSettings()
   }
 
   async updateSettingsAndFlush(
@@ -141,7 +153,8 @@ export class ProfilePreferences {
       if (options.shouldUpdate && !options.shouldUpdate(previous)) {
         return { value: undefined, persist: false }
       }
-      const next = this.updateSettings(updates)
+      this.updateSettings(updates)
+      const next = runtime.state.settings
       const previousEntries = new Map(Object.entries(previous))
       const updateKeys = new Set(Object.keys(updates))
       changed = Object.entries(next).filter(
@@ -287,8 +300,11 @@ export function notifySettingsChanged(
   updates: Partial<GlobalSettings>,
   originWebContentsId?: number
 ): void {
+  const effective = owner.getSettings()
+  const managed = owner[profilePreferencesContext].managed
+  const effectiveUpdates = resolveManagedUpdatesForListeners(updates, effective, managed)
   for (const listener of owner[profilePreferencesContext].runtime.settingsChangeListeners) {
-    listener(updates, owner[profilePreferencesContext].runtime.state.settings, originWebContentsId)
+    listener(effectiveUpdates, effective, originWebContentsId)
   }
 }
 

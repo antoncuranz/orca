@@ -36,6 +36,7 @@ import {
 } from './diff-section-types'
 import { isEditorContentAtBaseline } from '../../model-lifetime/buffer-text/editor-content-dirty-state'
 import { appStoreActions } from '@/store/actions'
+import { useMonacoLsp } from '../../monaco/use-monaco-lsp'
 
 export const DiffSectionItem = memo(function DiffSectionItem({
   section,
@@ -97,6 +98,7 @@ export const DiffSectionItem = memo(function DiffSectionItem({
 
   const [modifiedEditor, setModifiedEditor] = useState<monacoEditor.ICodeEditor | null>(null)
   useDiffModelLineEnding(isEditable ? modifiedEditor : null, newModelLineEnding, language)
+  useMonacoLsp(modifiedEditor, section.path, worktreeId)
   const diffEditorRef = useRef<monacoEditor.IStandaloneDiffEditor | null>(null)
   const lineNumberOptionsSubRef = useRef<{ dispose: () => void } | null>(null)
   const hasLineCommentAction = Boolean(worktreeId || onAddLineComment)

@@ -40,6 +40,7 @@ import { isMarkdownReviewNotesEnabled } from '@/lib/editor/markdown/review-notes
 import { useFileCustomEditors } from '@/store/plugins/file-editors/plugin-custom-editors'
 import { applyCustomEditorToggle } from './view-mode/custom-editor-toggle'
 import { editorPanelFileActions } from './panel/editor-panel-file-actions'
+import { useCommitDiffSource } from './panel/use-commit-diff-source'
 import { runAfterEditorFramesFlush } from './save/flush/editor-pending-flush'
 import { useEditorPanelReloadFromDisk } from './external-changes/reload-from-disk/useEditorPanelReloadFromDisk'
 import { appStoreActions } from '@/store/actions'
@@ -195,6 +196,7 @@ function EditorPanelInner({
     worktreeId: activeFile?.worktreeId,
     viewStateId: activeViewStateId
   })
+  const commitSourceExists = useCommitDiffSource(activeFile, gitStatusEntries, isVisible)
   if (!activeFile) {
     return null
   }
@@ -209,6 +211,7 @@ function EditorPanelInner({
     editorDrafts,
     gitStatusEntries,
     gitBranchEntries,
+    commitSourceExists,
     markdownViewMode,
     markdownDefaultViewMode,
     markdownRichModeSizeOverridden,

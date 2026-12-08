@@ -6,6 +6,7 @@ import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { shouldOpenStatusBarContextMenu } from './composition/status-bar-context-menu-policy'
+import { LspStatusSegment } from './LspStatusSegment'
 import { CaffeinateStatusSegment } from './CaffeinateStatusSegment'
 import { PluginStatusBarItems } from './plugins/PluginStatusBarItems'
 import { StatusBarAttentionPill } from './attention/StatusBarAttentionPill'
@@ -117,6 +118,7 @@ export function StatusBarSurface({
           {!isPairedWebClientWindow() ? (
             <>
               <PluginStatusBarItems alignment="right" />
+              <LspStatusSegment />
               <CaffeinateStatusSegment />
             </>
           ) : null}

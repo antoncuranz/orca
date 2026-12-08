@@ -46,6 +46,7 @@ export type OpenFileOptions = {
   suppressActiveRuntimeFallback?: boolean
   forceContentReload?: boolean
   focusEditor?: boolean
+  revealPosition?: { line: number; column: number }
   reopenId?: string
   selection?: EditorTabSelection
   /** Navigation should skip a reveal if a delayed open lost the active selection. */
@@ -206,7 +207,7 @@ export type EditorFilesSlice = {
     entry: GitBranchChangeEntry,
     compare: CommitCompareLike,
     language: string,
-    options?: EditorOpenTargetOptions
+    options?: EditorOpenTargetOptions & { selection?: EditorTabSelection }
   ) => void
   openAllDiffs: (
     worktreeId: string,
@@ -269,6 +270,6 @@ export type EditorFilesSlice = {
     entries: GitBranchChangeEntry[],
     subject?: string,
     message?: string,
-    options?: EditorOpenTargetOptions
+    options?: EditorOpenTargetOptions & { selection?: EditorTabSelection }
   ) => void
 }

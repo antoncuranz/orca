@@ -93,7 +93,8 @@ export function getEditorHeaderCopyState(
 export function getEditorHeaderOpenFileState(
   file: OpenFile,
   worktreeEntry?: GitStatusEntry | null,
-  branchEntry?: GitBranchChangeEntry | null
+  branchEntry?: GitBranchChangeEntry | null,
+  commitSourceExists = false
 ): EditorHeaderOpenFileState {
   const isSingleDiff =
     file.mode === 'diff' &&
@@ -111,7 +112,7 @@ export function getEditorHeaderOpenFileState(
     return { canOpen: branchEntry?.status !== 'deleted' || !branchEntry }
   }
   if (file.diffSource === 'commit') {
-    return { canOpen: false }
+    return { canOpen: commitSourceExists }
   }
 
   // Diff snapshots outlive status rows; missing live entries must not hide an otherwise valid open-file action.

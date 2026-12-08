@@ -1,0 +1,119 @@
+name: Fork Release
+
+# Builds an ad-hoc signed Apple Silicon app of the fork and, for a `vX.Y.Z-fork.N` tag, publishes it
+# as a GitHub release (asset orca-macos-arm64.zip). No Developer ID, notarization or update feed.
+# Mirrors adhoc-mac-build.yml's build and package steps without its secrets. See FORK.md.
+
+on:
+  push:
+    tags: ['v*-fork.*']
+  # Builds the selected branch as a workflow artifact only.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository != 'stablyai/orca'
+    runs-on: macos-15
+    timeout-minutes: 150
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build app
+        run: pnpm build:release
+
+      - name: Package the app
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs darwin-arm64
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+          commit="$(git rev-parse --short=12 HEAD)"
+          if [ "$REF_TYPE" = tag ]; then
+            version="${REF_NAME#v}"
+          else
+            version="$(node -p "require('./package.json').version")-local.$(date +%s).$commit"
+          fi
+          export ORCA_BUILD_COMMIT="$commit"
+          export ORCA_LOCAL_BUILD_VERSION="$version"
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dir --arm64 --publish never
+
+      # electron-builder leaves the outer bundle's seal invalid without a Developer ID; Apple Silicon needs it valid.
+      - name: Ad-hoc sign and zip
+        run: |
+          app="$(ls -d dist/mac-arm64/*.app | head -n 1)"
+          codesign --verify --deep --strict "$app" || codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" dist/orca-macos-arm64.zip
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v7
+        with:
+          name: orca-macos-arm64
+          path: dist/orca-macos-arm64.zip
+          retention-days: 14
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 40
+          persist-credentials: false
+
+      - name: Download the app
+        uses: actions/download-artifact@v8
+        with:
+          name: orca-macos-arm64
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          base="$(git log -1 --format=%H --grep='^release: v[0-9]' HEAD)"
+          {
+            echo "Orca $(git log -1 --format=%s "$base" | sed -E 's/^release: //') with the fork's commits:"
+            echo
+            git log --reverse --format='- %s' "$base"..HEAD
+          } > notes.md
+          gh release create "$TAG" orca-macos-arm64.zip --title "$TAG" --notes-file notes.md --verify-tag

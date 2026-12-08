@@ -30,6 +30,8 @@ export function AutomaticUpdatesSetting({
     'orcaProfileAuthStatus',
     (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
   )
+  const managed = useAppStoreKey('settings', (settings) => settings?.managedSettings?.some((key) => key === 'automaticUpdates' || key === 'automaticUpdateMode') === true)
+  const managedLabel = t('settings.managedByConfiguration', 'Managed by configuration.')
   const settingsLoaded = useAppStoreKey('settings', (settings) => settings !== null)
   const updateSettings = appStoreActions.updateSettingsOrThrow
   const labelId = useId()
@@ -41,7 +43,7 @@ export function AutomaticUpdatesSetting({
     resolveAutomaticUpdatesSettingState(mode, teamPolicy, appVersion)
 
   function selectMode(next: AutomaticUpdateMode): void {
-    if (next === effectiveMode || (next === 'off' && teamMinimumRequired)) {
+    if (managed || next === effectiveMode || (next === 'off' && teamMinimumRequired)) {
       return
     }
     setSaving(true)
@@ -58,7 +60,7 @@ export function AutomaticUpdatesSetting({
   return (
     <SearchableSetting
       title={title}
-      description={description}
+      description={managed ? `${description} ${managedLabel}` : description}
       keywords={getAutomaticUpdatesSearchEntry().keywords}
       forceVisible={forceVisible}
     >
@@ -86,7 +88,7 @@ export function AutomaticUpdatesSetting({
               options={AUTOMATIC_UPDATE_MODES.map((option) => ({
                 value: option,
                 label: getAutomaticUpdateModeLabel(option, t),
-                disabled: !settingsLoaded || saving || (option === 'off' && teamMinimumRequired)
+                disabled: !settingsLoaded || saving || managed || (option === 'off' && teamMinimumRequired)
               }))}
             />
           )

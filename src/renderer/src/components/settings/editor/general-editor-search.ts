@@ -10,11 +10,20 @@ import { getEndOfLineSearchEntry } from './EditorEndOfLineSetting'
 import { getEditorKeybindingsSearchEntry } from './EditorKeybindingsSetting'
 import { getJsonSchemasSearchEntry } from './EditorJsonSchemasSetting'
 import { getDiffEncodingSearchEntries } from './DiffFileEncodingSettings'
-
+import { getJavaLanguageServerSearchEntry } from './JavaLanguageServerSetting'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.formatOnSave, getFormatOnSaveSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.finalNewline, getInsertFinalNewlineSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.endOfLine, getEndOfLineSearchEntry()),
+  ...(isPairedWebClientWindow()
+    ? []
+    : [
+        generalSetting(
+          GENERAL_SETTING_ANCHORS.javaLanguageServer,
+          getJavaLanguageServerSearchEntry()
+        )
+      ]),
   generalSetting(GENERAL_SETTING_ANCHORS.autoSave, getAutoSaveSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.autoSaveDelay, {
     title: translate('auto.components.settings.general.search.d9168badd2', 'Auto save delay'),

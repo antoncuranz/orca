@@ -16,6 +16,8 @@ const REVIEWED_ROOT_ENTRIES = new Set([
   '.coderabbit.yaml',
   '.mcp.json',
   'cloud',
+  'FORK.md',
+  'fork',
   'opencode.json'
 ])
 
